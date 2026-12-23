@@ -1,15 +1,15 @@
 <!DOCTYPE html>
-<html lang="en" class="h-full">
+<html lang="en" class="h-full dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>PageSnap — PDF Scanner & 16:9 Flashcards</title>
+  <title>FlashSnap — PDF Scanner &amp; 16:9 Flashcards</title>
   <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Inter Font -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -18,12 +18,10 @@
           fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
           colors: {
             brand: {
-              50: '#eef2ff',
-              100: '#e0e7ff',
+              400: '#818cf8',
               500: '#6366f1',
               600: '#4f46e5',
               700: '#4338ca',
-              900: '#312e81',
             }
           }
         }
@@ -32,9 +30,31 @@
   </script>
   <style>
     * { -webkit-tap-highlight-color: transparent; }
-    body { font-family: 'Inter', system-ui, sans-serif; overscroll-behavior-y: none; }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      overscroll-behavior-y: none;
+    }
+    /* Vibrant ambient mesh background */
+    .mesh-bg {
+      background-color: #f8fafc;
+      background-image:
+        radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.14) 0px, transparent 50%),
+        radial-gradient(at 100% 0%, rgba(217, 70, 239, 0.10) 0px, transparent 48%),
+        radial-gradient(at 50% 100%, rgba(6, 182, 212, 0.10) 0px, transparent 50%);
+      background-attachment: fixed;
+    }
+    .dark .mesh-bg {
+      background-color: #020617;
+      background-image:
+        radial-gradient(at 10% 10%, rgba(99, 102, 241, 0.24) 0px, transparent 52%),
+        radial-gradient(at 90% 5%, rgba(192, 38, 211, 0.18) 0px, transparent 48%),
+        radial-gradient(at 50% 95%, rgba(6, 182, 212, 0.16) 0px, transparent 50%);
+      background-attachment: fixed;
+    }
+    .studio-bg {
+      background-image: radial-gradient(rgba(129, 140, 248, 0.18) 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
     /* Smooth CSS rotation fallback for portrait devices */
     .viewer-rotated {
       position: fixed !important;
@@ -45,10 +65,17 @@
       transform: translate(-50%, -50%) rotate(90deg) !important;
       transform-origin: center center !important;
     }
-    /* Custom subtle grid pattern for matte studio look */
-    .studio-bg {
-      background-image: radial-gradient(rgba(99,102,241,0.12) 1px, transparent 1px);
-      background-size: 16px 16px;
+    /* Viewer chrome fade for clean tap-to-hide preview mode */
+    .viewer-chrome {
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+    .viewer-clean .viewer-chrome {
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+    /* Glowing primary Scan button */
+    .scan-glow {
+      box-shadow: 0 0 24px rgba(99, 102, 241, 0.5), 0 8px 20px rgba(79, 70, 229, 0.35);
     }
     /* Custom range slider */
     input[type="range"] {
@@ -66,48 +93,49 @@
       width: 18px;
       height: 18px;
       border-radius: 50%;
-      background: #4f46e5;
+      background: #818cf8;
       border: 2px solid #fff;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+      box-shadow: 0 1px 6px rgba(99,102,241,0.6);
       cursor: pointer;
     }
   </style>
 </head>
-<body class="h-full bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 flex flex-col">
+<body class="h-full mesh-bg text-slate-900 dark:text-slate-100 flex flex-col">
 
   <!-- ==================== HEADER (Desktop & Mobile) ==================== -->
-  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800">
+  <header class="sticky top-0 z-30 bg-white/75 dark:bg-slate-950/70 backdrop-blur-xl border-b border-slate-200/80 dark:border-white/10">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
       <!-- Brand / Home button -->
       <button id="btnGoHome" class="flex items-center gap-2.5 text-left group focus:outline-none">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 text-white flex items-center justify-center shadow-sm group-hover:scale-105 transition">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-fuchsia-500 text-white flex items-center justify-center shadow-lg shadow-indigo-500/30 group-hover:scale-105 transition">
+          <!-- Lightning + camera frame icon -->
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3 8V6a2 2 0 012-2h2M17 4h2a2 2 0 012 2v2M21 16v2a2 2 0 01-2 2h-2M7 20H5a2 2 0 01-2-2v-2" />
-            <rect x="7" y="7" width="10" height="10" rx="1.5" />
+            <path stroke-linecap="round" stroke-linejoin="round" fill="currentColor" d="M13 7l-4 5h3l-1 5 4-5h-3l1-5z" />
           </svg>
         </div>
         <div>
-          <span class="font-extrabold text-lg tracking-tight leading-none block">PageSnap</span>
-          <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400 leading-none">PDF Scan & 16:9 Cards</span>
+          <span class="font-black text-xl tracking-tight leading-none block bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 dark:from-indigo-300 dark:via-violet-300 dark:to-fuchsia-300 bg-clip-text text-transparent">FlashSnap</span>
+          <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400 leading-none">Smart PDF &amp; 16:9 Cards</span>
         </div>
       </button>
 
       <!-- Desktop Actions -->
       <div class="flex items-center gap-2">
-        <button id="btnToggleTheme" title="Toggle Dark Mode" class="p-2.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-          <svg id="iconSun" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path stroke-linecap="round" d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
-          <svg id="iconMoon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+        <button id="btnToggleTheme" title="Toggle Light / Dark Mode" class="p-2.5 rounded-xl bg-white/60 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-white/10 transition">
+          <svg class="w-5 h-5 hidden dark:block text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path stroke-linecap="round" d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+          <svg class="w-5 h-5 block dark:hidden text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
         </button>
-        <button id="btnHeaderScan" class="hidden sm:inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm shadow-sm transition active:scale-95">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><circle cx="12" cy="13" r="3"/></svg>
-          Scan Page
+        <button id="btnHeaderScan" class="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 hover:from-indigo-500 hover:to-fuchsia-500 text-white font-bold text-sm scan-glow transition active:scale-95">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><circle cx="12" cy="13" r="3"/></svg>
+          Snap Page
         </button>
       </div>
     </div>
   </header>
 
   <!-- ==================== MAIN CONTENT ==================== -->
-  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 pt-5 pb-24 sm:pb-12">
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 pt-5 pb-28 sm:pb-12">
 
     <!-- Breadcrumb Navigation -->
     <nav id="breadcrumbs" class="flex items-center gap-1.5 text-sm text-slate-500 dark:text-slate-400 mb-5 flex-wrap"></nav>
@@ -116,43 +144,51 @@
     <section id="viewSubjects" class="space-y-6">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Your Subjects</h1>
-          <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Organize scanned notes into Topics and 16:9 Flashcards.</p>
+          <h1 class="text-3xl sm:text-4xl font-black tracking-tight">Your Subjects</h1>
+          <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">Snap pages, crop with 4 dots, and study in crisp 16:9 landscape.</p>
         </div>
-        <button id="btnOpenAddSubject" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-brand-400 dark:hover:border-brand-500 font-semibold text-sm shadow-sm transition active:scale-95">
-          <svg class="w-4 h-4 text-brand-600 dark:text-brand-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>
+        <button id="btnOpenAddSubject" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/80 dark:bg-slate-900/70 backdrop-blur border border-slate-200 dark:border-white/15 hover:border-indigo-400 dark:hover:border-indigo-400 font-bold text-sm shadow-sm transition active:scale-95">
+          <svg class="w-4 h-4 text-indigo-600 dark:text-indigo-400" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>
           New Subject
         </button>
       </div>
 
-      <!-- Storage indicator -->
-      <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl px-4 py-2.5">
-        <div class="flex items-center gap-2">
-          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+      <!-- Vibrant Stats Pill Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-300 bg-white/75 dark:bg-slate-900/60 backdrop-blur-xl border border-slate-200/80 dark:border-white/10 rounded-2xl px-4 py-3 shadow-sm">
+        <div class="flex items-center gap-2.5 font-semibold">
+          <span class="relative flex h-2.5 w-2.5">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+          </span>
           <span id="statsSummary">0 Subjects • 0 Topics • 0 Flashcards</span>
         </div>
-        <span id="storageUsage" class="font-medium">Local storage ready</span>
+        <span id="storageUsage" class="px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 font-semibold">Local storage ready</span>
       </div>
 
-      <div id="subjectsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      <div id="subjectsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
     </section>
 
     <!-- VIEW 2: SUBJECT DETAIL (TOPICS) -->
     <section id="viewTopics" class="hidden space-y-6">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div class="flex items-center gap-3">
-          <div id="topicViewSubjectIcon" class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shadow-sm"></div>
+        <div class="flex items-center gap-3.5">
+          <div id="topicViewSubjectIcon" class="w-14 h-14 rounded-2xl flex items-center justify-center text-3xl shadow-lg"></div>
           <div>
-            <h1 id="topicViewSubjectTitle" class="text-2xl sm:text-3xl font-extrabold tracking-tight"></h1>
+            <div class="flex items-center gap-2">
+              <h1 id="topicViewSubjectTitle" class="text-2xl sm:text-3xl font-black tracking-tight"></h1>
+              <button id="btnRenameCurrentSubject" title="Rename Subject" class="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-200/70 dark:hover:bg-white/10 hover:text-indigo-600 dark:hover:text-indigo-300 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536M9 11l6-6 3 3-6 6H9v-3z"/></svg>
+              </button>
+            </div>
             <p id="topicViewSubjectMeta" class="text-sm text-slate-500 dark:text-slate-400"></p>
           </div>
         </div>
         <div class="flex items-center gap-2">
-          <button id="btnOpenAddTopic" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-brand-400 font-semibold text-sm shadow-sm transition active:scale-95">
-            <svg class="w-4 h-4 text-brand-600 dark:text-brand-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>
+          <button id="btnOpenAddTopic" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/80 dark:bg-slate-900/70 backdrop-blur border border-slate-200 dark:border-white/15 hover:border-indigo-400 font-bold text-sm shadow-sm transition active:scale-95">
+            <svg class="w-4 h-4 text-indigo-600 dark:text-indigo-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>
             New Topic
           </button>
-          <button id="btnDeleteCurrentSubject" title="Delete Subject" class="p-2.5 rounded-xl text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 border border-transparent hover:border-rose-200 dark:hover:border-rose-900 transition">
+          <button id="btnDeleteCurrentSubject" title="Delete Subject" class="p-2.5 rounded-xl text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/60 border border-transparent hover:border-rose-300/60 dark:hover:border-rose-500/30 transition">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
           </button>
         </div>
@@ -162,21 +198,35 @@
     </section>
 
     <!-- VIEW 3: TOPIC DETAIL (16:9 FLASHCARDS) -->
-    <section id="viewCards" class="hidden space-y-6">
+    <section id="viewCards" class="hidden space-y-5">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 id="cardViewTopicTitle" class="text-2xl sm:text-3xl font-extrabold tracking-tight"></h1>
-          <p id="cardViewTopicMeta" class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Tap any card to open auto-landscape fullscreen viewer.</p>
+          <div class="flex items-center gap-2">
+            <h1 id="cardViewTopicTitle" class="text-2xl sm:text-3xl font-black tracking-tight"></h1>
+            <button id="btnRenameCurrentTopic" title="Rename Topic" class="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-200/70 dark:hover:bg-white/10 hover:text-indigo-600 dark:hover:text-indigo-300 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536M9 11l6-6 3 3-6 6H9v-3z"/></svg>
+            </button>
+          </div>
+          <p id="cardViewTopicMeta" class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Tap any card to open auto-landscape previewer.</p>
         </div>
         <div class="flex items-center gap-2">
-          <button id="btnQuickCaptureInTopic" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm shadow-sm transition active:scale-95">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><circle cx="12" cy="13" r="3"/></svg>
-            + Capture Card
+          <button id="btnQuickCaptureInTopic" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 hover:from-indigo-500 hover:to-fuchsia-500 text-white font-bold text-sm scan-glow transition active:scale-95">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><circle cx="12" cy="13" r="3"/></svg>
+            + Snap Card
           </button>
-          <button id="btnDeleteCurrentTopic" title="Delete Topic" class="p-2.5 rounded-xl text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 border border-transparent hover:border-rose-200 dark:hover:border-rose-900 transition">
+          <button id="btnDeleteCurrentTopic" title="Delete Topic" class="p-2.5 rounded-xl text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/60 border border-transparent hover:border-rose-300/60 dark:hover:border-rose-500/30 transition">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
           </button>
         </div>
+      </div>
+
+      <!-- Importance Filter Pills -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mr-1">Filter:</span>
+        <button data-imp-filter="all" class="imp-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold transition bg-indigo-600 text-white shadow-sm">All</button>
+        <button data-imp-filter="high" class="imp-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold transition bg-white/70 dark:bg-slate-900/60 border border-rose-300/70 dark:border-rose-500/30 text-rose-600 dark:text-rose-300">High</button>
+        <button data-imp-filter="medium" class="imp-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold transition bg-white/70 dark:bg-slate-900/60 border border-amber-300/70 dark:border-amber-500/30 text-amber-600 dark:text-amber-300">Medium</button>
+        <button data-imp-filter="low" class="imp-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold transition bg-white/70 dark:bg-slate-900/60 border border-cyan-300/70 dark:border-cyan-500/30 text-cyan-600 dark:text-cyan-300">Low</button>
       </div>
 
       <div id="cardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
@@ -185,42 +235,42 @@
   </main>
 
   <!-- ==================== MOBILE BOTTOM NAV ==================== -->
-  <nav class="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-slate-200 dark:border-slate-800 px-4 py-2 flex items-center justify-around">
-    <button id="mobNavHome" class="flex flex-col items-center gap-0.5 text-brand-600 dark:text-brand-400 p-2 rounded-xl">
+  <nav class="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-white/85 dark:bg-slate-950/85 backdrop-blur-xl border-t border-slate-200/80 dark:border-white/10 px-4 py-2 flex items-center justify-around">
+    <button id="mobNavHome" class="flex flex-col items-center gap-0.5 text-indigo-600 dark:text-indigo-400 p-2 rounded-xl">
       <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l9-9 9 9M5 10v10a1 1 0 001 1h3m10-11v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
-      <span class="text-[11px] font-semibold">Home</span>
+      <span class="text-[11px] font-bold">Home</span>
     </button>
-    <button id="mobNavScan" class="flex items-center gap-2 -mt-6 px-5 py-3.5 rounded-full bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-lg shadow-brand-600/30 active:scale-95 transition">
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><circle cx="12" cy="13" r="3"/></svg>
-      Scan
+    <button id="mobNavScan" class="flex items-center gap-2 -mt-6 px-6 py-3.5 rounded-full bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 text-white font-extrabold text-sm scan-glow active:scale-95 transition">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><circle cx="12" cy="13" r="3"/></svg>
+      Snap
     </button>
     <button id="mobNavAdd" class="flex flex-col items-center gap-0.5 text-slate-600 dark:text-slate-300 p-2 rounded-xl">
       <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>
-      <span class="text-[11px] font-semibold">New</span>
+      <span class="text-[11px] font-bold">New</span>
     </button>
   </nav>
 
   <!-- ==================== SCANNER STUDIO MODAL ==================== -->
   <div id="scannerModal" class="hidden fixed inset-0 z-50 bg-black flex flex-col overflow-hidden">
     <!-- Top bar (shown for Steps 2 & 3; Step 1 uses its own fixed z-[9999] top bar) -->
-    <div id="scannerStudioTopBar" class="hidden h-14 px-4 flex items-center justify-between bg-slate-900 border-b border-slate-800 text-white shrink-0 relative z-20">
-      <button id="btnCloseScanner" class="flex items-center gap-1.5 text-sm font-medium text-slate-300 hover:text-white p-2 -ml-2 rounded-lg">
+    <div id="scannerStudioTopBar" class="hidden h-14 px-4 flex items-center justify-between bg-slate-900 border-b border-white/10 text-white shrink-0 relative z-20">
+      <button id="btnCloseScanner" class="flex items-center gap-1.5 text-sm font-semibold text-slate-300 hover:text-white p-2 -ml-2 rounded-lg">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
         Cancel
       </button>
-      <div class="flex items-center gap-1.5 text-xs font-semibold">
-        <span id="stepDot1" class="px-2.5 py-1 rounded-full bg-brand-600 text-white">1. Capture</span>
+      <div class="flex items-center gap-1.5 text-xs font-bold">
+        <span id="stepDot1" class="px-2.5 py-1 rounded-full bg-indigo-600 text-white">1. Snap</span>
         <span class="text-slate-600">›</span>
         <span id="stepDot2" class="px-2.5 py-1 rounded-full bg-slate-800 text-slate-400">2. Crop</span>
         <span class="text-slate-600">›</span>
-        <span id="stepDot3" class="px-2.5 py-1 rounded-full bg-slate-800 text-slate-400">3. PDF Card</span>
+        <span id="stepDot3" class="px-2.5 py-1 rounded-full bg-slate-800 text-slate-400">3. Save</span>
       </div>
       <div class="w-16"></div>
     </div>
 
     <!-- STEP 1: STRICTLY LAYERED LIVE CAMERA / UPLOAD -->
     <div id="scanStep1" class="fixed inset-0 bg-black overflow-hidden">
-      <!-- Layer 1: Full-viewport background live video (never pushes or resizes controls) -->
+      <!-- Layer 1: Full-viewport background live video -->
       <video
         id="cameraVideo"
         autoplay
@@ -231,14 +281,14 @@
 
       <!-- Camera fallback shown behind controls if getUserMedia is blocked/unavailable -->
       <div id="cameraFallback" class="hidden" style="position: fixed; inset: 0; z-index: 2; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center; background: #020617; color: #ffffff;">
-        <div class="w-16 h-16 rounded-2xl bg-slate-800 flex items-center justify-center mb-4">
-          <svg class="w-8 h-8 text-slate-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+        <div class="w-16 h-16 rounded-2xl bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center mb-4">
+          <svg class="w-8 h-8 text-indigo-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
         </div>
         <h3 class="text-lg font-bold">Live camera unavailable</h3>
-        <p class="text-sm text-slate-400 mt-1 max-w-xs">Use the <strong>Phone Camera</strong> or <strong>Upload</strong> button below to scan a page.</p>
+        <p class="text-sm text-slate-400 mt-1 max-w-xs">Tap <strong>Phone Cam</strong> or <strong>Upload</strong> below to add a page to FlashSnap.</p>
       </div>
 
-      <!-- Layer 2: Subtle semi-transparent corner-guide overlay (no thick white border) -->
+      <!-- Layer 2: Subtle semi-transparent corner-guide overlay -->
       <div style="position: fixed; inset: 0; z-index: 10; pointer-events: none; display: flex; align-items: center; justify-content: center; padding: 76px 28px 132px;">
         <div class="relative w-full max-w-md h-full max-h-[65vh]">
           <div class="absolute top-0 left-0 w-9 h-9 border-t-2 border-l-2 border-white/70 rounded-tl-xl"></div>
@@ -248,22 +298,21 @@
         </div>
       </div>
 
-      <!-- Layer 3: Fixed TOP bar (Back/Close + Switch Front/Back Camera) -->
+      <!-- Layer 3: Fixed TOP bar -->
       <div style="position: fixed; top: 0; left: 0; right: 0; z-index: 9999; padding: calc(12px + env(safe-area-inset-top)) 16px 12px; background: linear-gradient(to bottom, rgba(0,0,0,0.8), transparent); display: flex !important; align-items: center; justify-content: space-between;">
         <button id="btnCloseCameraTop" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-black/55 hover:bg-black/75 border border-white/20 text-white text-sm font-semibold backdrop-blur transition active:scale-95">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
           Back
         </button>
-        <span class="px-3 py-1 rounded-full bg-black/50 text-white/90 text-xs font-semibold backdrop-blur border border-white/15">1. Scan Page</span>
+        <span class="px-3 py-1 rounded-full bg-black/50 text-white/95 text-xs font-bold backdrop-blur border border-white/15">FlashSnap • Scan</span>
         <button id="btnSwitchCamera" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-black/55 hover:bg-black/75 border border-white/20 text-white text-sm font-semibold backdrop-blur transition active:scale-95" title="Switch Front/Back Camera">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M20 20v-5h-5M5.07 15A8 8 0 0019.93 9M18.93 9A8 8 0 004.07 15"/></svg>
           <span class="hidden sm:inline">Flip</span>
         </button>
       </div>
 
-      <!-- Layer 4: Fixed BOTTOM action bar (always visible at z-index: 9999) -->
-      <div id="cameraBottomBar" style="position: fixed; bottom: 0; left: 0; right: 0; z-index: 9999; padding: 16px 20px calc(20px + env(safe-area-inset-bottom)); background: linear-gradient(to top, rgba(0,0,0,0.85), transparent); display: flex !important; align-items: center; justify-content: space-around; gap: 12px;">
-        <!-- Upload button (gallery / file picker) -->
+      <!-- Layer 4: Fixed BOTTOM action bar -->
+      <div id="cameraBottomBar" style="position: fixed; bottom: 0; left: 0; right: 0; z-index: 9999; padding: 16px 20px calc(20px + env(safe-area-inset-bottom)); background: linear-gradient(to top, rgba(0,0,0,0.88), transparent); display: flex !important; align-items: center; justify-content: space-around; gap: 12px;">
         <label class="flex flex-col items-center gap-1 text-white cursor-pointer select-none active:scale-95 transition">
           <span class="w-12 h-12 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur flex items-center justify-center border border-white/25 shadow-lg">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
@@ -272,7 +321,6 @@
           <input id="fileInputMain" type="file" accept="image/*" class="hidden" />
         </label>
 
-        <!-- Large center white circular CAPTURE shutter button -->
         <button id="btnCaptureShutter" type="button" class="flex flex-col items-center gap-1.5 text-white active:scale-90 transition focus:outline-none">
           <span class="flex items-center justify-center rounded-full border-4 border-white shadow-2xl p-1.5" style="width: 74px; height: 74px;">
             <span class="block w-full h-full rounded-full bg-white"></span>
@@ -280,9 +328,8 @@
           <span class="text-[11px] font-extrabold tracking-widest uppercase">CAPTURE</span>
         </button>
 
-        <!-- Phone Camera fallback button (native camera capture) -->
         <label class="flex flex-col items-center gap-1 text-white cursor-pointer select-none active:scale-95 transition">
-          <span class="w-12 h-12 rounded-full bg-brand-600/85 hover:bg-brand-600 backdrop-blur flex items-center justify-center border border-white/25 shadow-lg">
+          <span class="w-12 h-12 rounded-full bg-indigo-600/90 hover:bg-indigo-500 backdrop-blur flex items-center justify-center border border-white/25 shadow-lg">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><circle cx="12" cy="13" r="3"/></svg>
           </span>
           <span class="text-[11px] font-semibold tracking-wide text-center leading-tight">Phone Cam</span>
@@ -293,34 +340,32 @@
 
     <!-- STEP 2: 4-DOT INTERACTIVE PERSPECTIVE CROPPER -->
     <div id="scanStep2" class="hidden flex-1 flex flex-col overflow-hidden bg-slate-950">
-      <div class="px-4 py-2 bg-slate-900/80 text-center text-xs text-slate-300 border-b border-slate-800 shrink-0">
-        Drag the <span class="text-brand-400 font-semibold">4 corner dots</span> to frame the exact page area you want to scan.
+      <div class="px-4 py-2 bg-slate-900/90 text-center text-xs text-slate-300 border-b border-white/10 shrink-0">
+        Drag the <span class="text-indigo-400 font-bold">4 corner dots</span> to frame the exact page area you want to capture.
       </div>
       <div id="cropContainer" class="flex-1 relative overflow-hidden flex items-center justify-center touch-none select-none p-3 sm:p-6 studio-bg">
-        <canvas id="cropCanvas" class="max-w-full max-h-full rounded-lg shadow-2xl touch-none"></canvas>
-        <!-- Loupe indicator shown during touch/mouse drag -->
-        <canvas id="loupeCanvas" width="110" height="110" class="hidden fixed pointer-events-none rounded-full border-2 border-brand-400 shadow-2xl z-50"></canvas>
+        <canvas id="cropCanvas" class="max-w-full max-h-full rounded-xl shadow-2xl touch-none"></canvas>
+        <canvas id="loupeCanvas" width="110" height="110" class="hidden fixed pointer-events-none rounded-full border-2 border-indigo-400 shadow-2xl z-50"></canvas>
       </div>
-      <div class="p-4 bg-slate-900 border-t border-slate-800 flex items-center justify-between gap-3 shrink-0">
+      <div class="p-4 bg-slate-900 border-t border-white/10 flex items-center justify-between gap-3 shrink-0">
         <div class="flex items-center gap-2">
-          <button id="btnRetakePhoto" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium transition">Retake</button>
-          <button id="btnResetCorners" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium transition">Full Image</button>
+          <button id="btnRetakePhoto" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-semibold transition">Retake</button>
+          <button id="btnResetCorners" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-semibold transition">Full Image</button>
         </div>
-        <button id="btnProcessPerspective" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold shadow-lg active:scale-95 transition">
+        <button id="btnProcessPerspective" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-fuchsia-600 hover:from-indigo-500 hover:to-fuchsia-500 text-white text-sm font-bold shadow-lg active:scale-95 transition">
           Next: Convert to PDF
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
         </button>
       </div>
     </div>
 
-    <!-- STEP 3: PDF-LIKE ENHANCE, 16:9 FRAME & SAVE -->
+    <!-- STEP 3: PDF-LIKE ENHANCE, 16:9 FRAME, IMPORTANCE & SAVE -->
     <div id="scanStep3" class="hidden flex-1 flex flex-col lg:flex-row overflow-y-auto bg-slate-950">
-      <!-- Live 16:9 Flashcard Preview -->
-      <div class="flex-1 flex flex-col items-center justify-center p-4 sm:p-8 studio-bg min-h-[260px]">
+      <div class="flex-1 flex flex-col items-center justify-center p-4 sm:p-8 studio-bg min-h-[250px]">
         <div class="w-full max-w-2xl">
           <div class="flex items-center justify-between text-xs text-slate-400 mb-2">
-            <span>16:9 Flashcard Preview</span>
-            <span id="processingIndicator" class="hidden text-brand-400 font-semibold animate-pulse">Processing…</span>
+            <span class="font-semibold">16:9 Flashcard Preview</span>
+            <span class="text-indigo-300 font-semibold">FlashSnap PDF Engine</span>
           </div>
           <div class="w-full aspect-video rounded-2xl overflow-hidden shadow-2xl ring-1 ring-white/15 bg-white">
             <canvas id="preview16x9Canvas" class="w-full h-full object-contain"></canvas>
@@ -328,13 +373,12 @@
         </div>
       </div>
 
-      <!-- Controls Panel -->
-      <div class="w-full lg:w-96 bg-slate-900 border-t lg:border-t-0 lg:border-l border-slate-800 p-5 space-y-5 text-white shrink-0">
+      <div class="w-full lg:w-96 bg-slate-900/95 border-t lg:border-t-0 lg:border-l border-white/10 p-5 space-y-4 text-white shrink-0">
         <!-- PDF Filter Mode -->
         <div>
-          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">PDF-Like Filter</label>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">PDF-Like Filter</label>
           <div class="grid grid-cols-3 gap-2">
-            <button data-filter="bw" class="filter-btn px-2 py-2.5 rounded-xl text-xs font-bold border border-brand-500 bg-brand-600/20 text-brand-200 transition">B&amp;W PDF</button>
+            <button data-filter="bw" class="filter-btn px-2 py-2.5 rounded-xl text-xs font-bold border border-indigo-500 bg-indigo-600/25 text-indigo-200 transition">B&amp;W PDF</button>
             <button data-filter="color" class="filter-btn px-2 py-2.5 rounded-xl text-xs font-bold border border-slate-700 bg-slate-800 text-slate-300 transition">Enhanced</button>
             <button data-filter="original" class="filter-btn px-2 py-2.5 rounded-xl text-xs font-bold border border-slate-700 bg-slate-800 text-slate-300 transition">Original</button>
           </div>
@@ -358,33 +402,43 @@
 
         <!-- 16:9 Fit / Fill -->
         <div>
-          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">16:9 Frame Style</label>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">16:9 Frame Style</label>
           <div class="grid grid-cols-3 gap-2">
-            <button data-fit="fit-white" class="fit-btn px-2 py-2 rounded-xl text-xs font-semibold border border-brand-500 bg-brand-600/20 text-brand-200 transition">Fit (White)</button>
+            <button data-fit="fit-white" class="fit-btn px-2 py-2 rounded-xl text-xs font-semibold border border-indigo-500 bg-indigo-600/25 text-indigo-200 transition">Fit (White)</button>
             <button data-fit="fit-dark" class="fit-btn px-2 py-2 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800 text-slate-300 transition">Fit (Dark)</button>
             <button data-fit="fill" class="fit-btn px-2 py-2 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800 text-slate-300 transition">Fill Edge</button>
           </div>
         </div>
 
+        <!-- Importance Tag -->
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Importance Tag</label>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" data-save-imp="high" class="save-imp-btn px-2 py-2 rounded-xl text-xs font-bold border border-slate-700 bg-slate-800 text-rose-300 transition">🔥 High</button>
+            <button type="button" data-save-imp="medium" class="save-imp-btn px-2 py-2 rounded-xl text-xs font-bold border border-amber-400 bg-amber-500/20 text-amber-200 transition">⚡ Medium</button>
+            <button type="button" data-save-imp="low" class="save-imp-btn px-2 py-2 rounded-xl text-xs font-bold border border-slate-700 bg-slate-800 text-cyan-300 transition">💧 Low</button>
+          </div>
+        </div>
+
         <!-- Card Metadata -->
-        <div class="space-y-3 pt-2 border-t border-slate-800">
+        <div class="space-y-3 pt-2 border-t border-white/10">
           <div>
-            <label class="block text-xs font-semibold text-slate-300 mb-1">Card Title / Question (optional)</label>
-            <input id="inputCardTitle" type="text" placeholder="e.g., Mitochondria Diagram" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand-500" />
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Flashcard Name (optional)</label>
+            <input id="inputCardTitle" type="text" placeholder="e.g., Normal Distribution Formula" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
           </div>
 
           <div class="grid grid-cols-2 gap-3">
             <div>
               <label class="block text-xs font-semibold text-slate-300 mb-1">Subject</label>
-              <select id="selectSaveSubject" class="w-full px-3 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white focus:outline-none focus:border-brand-500"></select>
+              <select id="selectSaveSubject" class="w-full px-3 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white focus:outline-none focus:border-indigo-500"></select>
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-300 mb-1">Topic</label>
-              <select id="selectSaveTopic" class="w-full px-3 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white focus:outline-none focus:border-brand-500"></select>
+              <select id="selectSaveTopic" class="w-full px-3 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white focus:outline-none focus:border-indigo-500"></select>
             </div>
           </div>
 
-          <button id="btnInlineCreateDest" type="button" class="text-xs font-semibold text-brand-400 hover:text-brand-300 flex items-center gap-1">
+          <button id="btnInlineCreateDest" type="button" class="text-xs font-bold text-indigo-400 hover:text-indigo-300 flex items-center gap-1">
             + Create new Subject or Topic
           </button>
         </div>
@@ -392,28 +446,36 @@
         <!-- Actions -->
         <div class="flex items-center gap-2 pt-2">
           <button id="btnBackToCrop" class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-semibold transition">Back</button>
-          <button id="btnSaveFlashcard" class="flex-1 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold shadow-lg active:scale-95 transition">Save 16:9 Flashcard</button>
+          <button id="btnSaveFlashcard" class="flex-1 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-white text-sm font-extrabold shadow-lg shadow-emerald-500/25 active:scale-95 transition">Save Flashcard</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- ==================== AUTO-LANDSCAPE FULLSCREEN VIEWER ==================== -->
+  <!-- ==================== TAP-TO-HIDE AUTO-LANDSCAPE VIEWER ==================== -->
   <div id="viewerModal" class="hidden fixed inset-0 z-50 bg-black text-white flex flex-col">
     <div id="viewerInner" class="w-full h-full flex flex-col relative bg-black">
-      <!-- Top overlay controls -->
-      <div class="absolute top-0 inset-x-0 z-20 p-3 sm:p-4 flex items-center justify-between bg-gradient-to-b from-black/80 to-transparent">
-        <div class="flex items-center gap-3 min-w-0">
-          <button id="btnCloseViewer" class="p-2 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur transition" title="Exit Viewer">
+      <!-- Top overlay controls (hidden smoothly on tap) -->
+      <div class="viewer-chrome absolute top-0 inset-x-0 z-20 p-3 sm:p-4 flex items-center justify-between gap-2 bg-gradient-to-b from-black/85 via-black/45 to-transparent">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button id="btnCloseViewer" class="p-2 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur transition shrink-0" title="Exit Viewer">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
           </button>
           <div class="min-w-0">
-            <h3 id="viewerTitle" class="font-bold text-sm sm:text-base truncate"></h3>
-            <p id="viewerCounter" class="text-xs text-slate-300">1 / 1</p>
+            <div class="flex items-center gap-2">
+              <h3 id="viewerTitle" class="font-bold text-sm sm:text-base truncate"></h3>
+              <button id="btnViewerRename" class="p-1 rounded-lg bg-white/10 hover:bg-white/25 transition shrink-0" title="Rename Flashcard">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536M9 11l6-6 3 3-6 6H9v-3z"/></svg>
+              </button>
+            </div>
+            <div class="flex items-center gap-2 mt-0.5">
+              <p id="viewerCounter" class="text-xs text-slate-300">1 / 1</p>
+              <button id="btnViewerImportance" class="px-2 py-0.5 rounded-full text-[10px] font-bold transition" title="Tap to cycle Importance">Medium</button>
+            </div>
           </div>
         </div>
-        <div class="flex items-center gap-2">
-          <button id="btnViewerRotate" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur text-xs font-semibold transition" title="Rotate Landscape">
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <button id="btnViewerRotate" class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur text-xs font-semibold transition" title="Rotate Landscape">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M20 20v-5h-5M5.07 15A8 8 0 0019.93 9M18.93 9A8 8 0 004.07 15"/></svg>
             <span class="hidden sm:inline">Rotate</span>
           </button>
@@ -426,128 +488,272 @@
         </div>
       </div>
 
-      <!-- Image stage -->
-      <div id="viewerStage" class="flex-1 flex items-center justify-center overflow-auto p-2 sm:p-4 select-none">
+      <!-- Image stage (tapping anywhere here toggles clean preview mode) -->
+      <div id="viewerStage" class="flex-1 flex items-center justify-center overflow-auto p-1 sm:p-3 select-none cursor-pointer">
         <img id="viewerImg" src="" alt="Flashcard" class="max-w-full max-h-full aspect-video object-contain rounded-lg shadow-2xl transition-transform duration-200" />
       </div>
 
-      <!-- Prev / Next Arrows -->
-      <button id="btnViewerPrev" class="absolute left-3 top-1/2 -translate-y-1/2 z-20 p-3 rounded-full bg-white/15 hover:bg-white/30 backdrop-blur transition">
+      <!-- Prev / Next Arrows (hidden smoothly on tap) -->
+      <button id="btnViewerPrev" class="viewer-chrome absolute left-3 top-1/2 -translate-y-1/2 z-20 p-3 rounded-full bg-white/15 hover:bg-white/30 backdrop-blur transition">
         <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
       </button>
-      <button id="btnViewerNext" class="absolute right-3 top-1/2 -translate-y-1/2 z-20 p-3 rounded-full bg-white/15 hover:bg-white/30 backdrop-blur transition">
+      <button id="btnViewerNext" class="viewer-chrome absolute right-3 top-1/2 -translate-y-1/2 z-20 p-3 rounded-full bg-white/15 hover:bg-white/30 backdrop-blur transition">
         <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
       </button>
+
+      <!-- Subtle bottom hint (hidden smoothly on tap) -->
+      <div class="viewer-chrome absolute bottom-3 inset-x-0 z-20 flex justify-center pointer-events-none">
+        <span class="px-3 py-1 rounded-full bg-black/60 text-white/75 text-[11px] font-medium backdrop-blur border border-white/10">Tap image to hide controls • Swipe to switch</span>
+      </div>
     </div>
   </div>
 
   <!-- ==================== MODAL: ADD SUBJECT ==================== -->
-  <div id="modalAddSubject" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-    <form id="formAddSubject" class="w-full max-w-md bg-white dark:bg-slate-900 rounded-2xl p-6 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4">
+  <div id="modalAddSubject" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <form id="formAddSubject" class="w-full max-w-md bg-white dark:bg-slate-900 rounded-2xl p-6 shadow-2xl border border-slate-200 dark:border-white/10 space-y-4">
       <div class="flex items-center justify-between">
-        <h2 class="text-lg font-bold">Create New Subject</h2>
-        <button type="button" data-close="modalAddSubject" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+        <h2 class="text-lg font-extrabold">Create New Subject</h2>
+        <button type="button" data-close="modalAddSubject" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-white/10">✕</button>
       </div>
       <div>
-        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Subject Name</label>
-        <input id="inputSubjectName" type="text" required placeholder="e.g., Physics, History, Chemistry" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:border-brand-500" />
+        <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Subject Name</label>
+        <input id="inputSubjectName" type="text" required placeholder="e.g., Physics, History, Economics" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:border-indigo-500" />
       </div>
       <div>
-        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Icon</label>
+        <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">Icon</label>
         <div id="subjectIconPicker" class="flex flex-wrap gap-2"></div>
       </div>
       <div>
-        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Color Theme</label>
+        <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">Accent Gradient</label>
         <div id="subjectColorPicker" class="flex flex-wrap gap-2"></div>
       </div>
       <div class="flex justify-end gap-2 pt-2">
-        <button type="button" data-close="modalAddSubject" class="px-4 py-2 rounded-xl text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">Cancel</button>
-        <button type="submit" class="px-5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold shadow-sm">Create Subject</button>
+        <button type="button" data-close="modalAddSubject" class="px-4 py-2 rounded-xl text-sm font-semibold hover:bg-slate-100 dark:hover:bg-white/10">Cancel</button>
+        <button type="submit" class="px-5 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-fuchsia-600 text-white text-sm font-bold shadow-md">Create Subject</button>
       </div>
     </form>
   </div>
 
   <!-- ==================== MODAL: ADD TOPIC ==================== -->
-  <div id="modalAddTopic" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-    <form id="formAddTopic" class="w-full max-w-md bg-white dark:bg-slate-900 rounded-2xl p-6 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4">
+  <div id="modalAddTopic" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <form id="formAddTopic" class="w-full max-w-md bg-white dark:bg-slate-900 rounded-2xl p-6 shadow-2xl border border-slate-200 dark:border-white/10 space-y-4">
       <div class="flex items-center justify-between">
-        <h2 class="text-lg font-bold">Create New Topic</h2>
-        <button type="button" data-close="modalAddTopic" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+        <h2 class="text-lg font-extrabold">Create New Topic</h2>
+        <button type="button" data-close="modalAddTopic" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-white/10">✕</button>
       </div>
       <div>
-        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Topic Name</label>
-        <input id="inputTopicName" type="text" required placeholder="e.g., Cell Division, Optics, World War II" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:border-brand-500" />
+        <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Topic Name</label>
+        <input id="inputTopicName" type="text" required placeholder="e.g., Probability, Cell Division, Optics" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:border-indigo-500" />
       </div>
       <div class="flex justify-end gap-2 pt-2">
-        <button type="button" data-close="modalAddTopic" class="px-4 py-2 rounded-xl text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">Cancel</button>
-        <button type="submit" class="px-5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold shadow-sm">Create Topic</button>
+        <button type="button" data-close="modalAddTopic" class="px-4 py-2 rounded-xl text-sm font-semibold hover:bg-slate-100 dark:hover:bg-white/10">Cancel</button>
+        <button type="submit" class="px-5 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-fuchsia-600 text-white text-sm font-bold shadow-md">Create Topic</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- ==================== MODAL: RENAME (Subjects, Topics, Cards) ==================== -->
+  <div id="modalRename" class="hidden fixed inset-0 z-[65] bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <form id="formRename" class="w-full max-w-sm bg-white dark:bg-slate-900 rounded-2xl p-6 shadow-2xl border border-slate-200 dark:border-white/10 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 id="renameModalTitle" class="text-lg font-extrabold">Rename</h2>
+        <button type="button" data-close="modalRename" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-white/10">✕</button>
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">New Name</label>
+        <input id="inputRenameValue" type="text" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:border-indigo-500" />
+      </div>
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" data-close="modalRename" class="px-4 py-2 rounded-xl text-sm font-semibold hover:bg-slate-100 dark:hover:bg-white/10">Cancel</button>
+        <button type="submit" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold shadow-md">Save Name</button>
       </div>
     </form>
   </div>
 
   <!-- ==================== MODAL: INLINE CONFIRM ==================== -->
-  <div id="modalConfirm" class="hidden fixed inset-0 z-[60] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-sm bg-white dark:bg-slate-900 rounded-2xl p-6 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4">
-      <h3 id="confirmTitle" class="text-lg font-bold">Are you sure?</h3>
+  <div id="modalConfirm" class="hidden fixed inset-0 z-[70] bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-white dark:bg-slate-900 rounded-2xl p-6 shadow-2xl border border-slate-200 dark:border-white/10 space-y-4">
+      <h3 id="confirmTitle" class="text-lg font-extrabold">Are you sure?</h3>
       <p id="confirmMessage" class="text-sm text-slate-500 dark:text-slate-400"></p>
       <div class="flex justify-end gap-2">
-        <button id="btnConfirmCancel" class="px-4 py-2 rounded-xl text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">Cancel</button>
+        <button id="btnConfirmCancel" class="px-4 py-2 rounded-xl text-sm font-semibold hover:bg-slate-100 dark:hover:bg-white/10">Cancel</button>
         <button id="btnConfirmOk" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold">Delete</button>
       </div>
     </div>
   </div>
 
   <!-- ==================== TOAST CONTAINER ==================== -->
-  <div id="toastContainer" class="fixed bottom-20 sm:bottom-6 right-4 z-[70] flex flex-col gap-2 pointer-events-none"></div>
+  <div id="toastContainer" class="fixed bottom-24 sm:bottom-6 right-4 z-[80] flex flex-col gap-2 pointer-events-none"></div>
 
   <script>
     // =========================================================================
-    // 1. CONSTANTS, THEME & SAMPLE DATA
+    // 1. CONSTANTS, THEME & SAMPLE DATA (Biology + Statistics)
     // =========================================================================
-    const STORAGE_KEY = 'pagesnap_data_v1';
-    const THEME_KEY = 'pagesnap_theme';
+    const STORAGE_KEY = 'flashsnap_data_v1';
+    const LEGACY_KEY = 'pagesnap_data_v1';
+    const THEME_KEY = 'flashsnap_theme';
 
-    const SUBJECT_ICONS = ['🧬', '⚛️', '🧪', '📐', '📚', '🌍', '💻', '🎨', '🧠', '⚖️'];
+    const SUBJECT_ICONS = ['🧬', '📊', '⚛️', '🧪', '📐', '📚', '🌍', '💻', '🎨', '🧠'];
     const SUBJECT_COLORS = [
-      { id: 'indigo', bg: 'bg-indigo-100 dark:bg-indigo-950/60', text: 'text-indigo-700 dark:text-indigo-300', dot: 'bg-indigo-500' },
-      { id: 'emerald', bg: 'bg-emerald-100 dark:bg-emerald-950/60', text: 'text-emerald-700 dark:text-emerald-300', dot: 'bg-emerald-500' },
-      { id: 'amber', bg: 'bg-amber-100 dark:bg-amber-950/60', text: 'text-amber-700 dark:text-amber-300', dot: 'bg-amber-500' },
-      { id: 'rose', bg: 'bg-rose-100 dark:bg-rose-950/60', text: 'text-rose-700 dark:text-rose-300', dot: 'bg-rose-500' },
-      { id: 'sky', bg: 'bg-sky-100 dark:bg-sky-950/60', text: 'text-sky-700 dark:text-sky-300', dot: 'bg-sky-500' },
-      { id: 'violet', bg: 'bg-violet-100 dark:bg-violet-950/60', text: 'text-violet-700 dark:text-violet-300', dot: 'bg-violet-500' },
+      { id: 'emerald', grad: 'from-emerald-500 to-teal-500', soft: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300', dot: 'bg-emerald-500', border: 'hover:border-emerald-400/70' },
+      { id: 'violet', grad: 'from-violet-500 to-fuchsia-500', soft: 'bg-violet-500/15 text-violet-600 dark:text-violet-300', dot: 'bg-violet-500', border: 'hover:border-violet-400/70' },
+      { id: 'indigo', grad: 'from-indigo-500 to-blue-500', soft: 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-300', dot: 'bg-indigo-500', border: 'hover:border-indigo-400/70' },
+      { id: 'amber', grad: 'from-amber-500 to-orange-500', soft: 'bg-amber-500/15 text-amber-600 dark:text-amber-300', dot: 'bg-amber-500', border: 'hover:border-amber-400/70' },
+      { id: 'rose', grad: 'from-rose-500 to-pink-500', soft: 'bg-rose-500/15 text-rose-600 dark:text-rose-300', dot: 'bg-rose-500', border: 'hover:border-rose-400/70' },
+      { id: 'sky', grad: 'from-sky-500 to-cyan-500', soft: 'bg-sky-500/15 text-sky-600 dark:text-sky-300', dot: 'bg-sky-500', border: 'hover:border-sky-400/70' },
     ];
 
-    function createSampleCardDataUrl() {
+    const IMPORTANCE_META = {
+      high:   { label: 'High',   emoji: '🔥', cls: 'bg-rose-500/90 text-white shadow-sm shadow-rose-500/40' },
+      medium: { label: 'Medium', emoji: '⚡', cls: 'bg-amber-400/95 text-slate-950 shadow-sm shadow-amber-400/30' },
+      low:    { label: 'Low',    emoji: '💧', cls: 'bg-cyan-500/90 text-white shadow-sm shadow-cyan-500/30' }
+    };
+
+    function createBiologySampleCard() {
       const c = document.createElement('canvas');
       c.width = 960; c.height = 540;
       const ctx = c.getContext('2d');
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, c.width, c.height);
-      // Subtle ruled lines like a crisp PDF notebook page
+      // Top emerald accent bar
+      ctx.fillStyle = '#10b981';
+      ctx.fillRect(0, 0, c.width, 14);
+      // Ruled lines
       ctx.strokeStyle = '#e2e8f0';
       ctx.lineWidth = 1.5;
-      for (let y = 110; y < 500; y += 44) {
-        ctx.beginPath(); ctx.moveTo(60, y); ctx.lineTo(900, y); ctx.stroke();
+      for (let y = 115; y < 500; y += 44) {
+        ctx.beginPath(); ctx.moveTo(56, y); ctx.lineTo(904, y); ctx.stroke();
       }
       ctx.fillStyle = '#0f172a';
       ctx.font = 'bold 34px Inter, sans-serif';
-      ctx.fillText('Eukaryotic Cell Structure', 60, 78);
-      ctx.fillStyle = '#4f46e5';
-      ctx.font = 'bold 20px Inter, sans-serif';
-      ctx.fillText('Sample PDF-Enhanced Flashcard (16:9)', 60, 146);
+      ctx.fillText('Eukaryotic Cell Structure', 56, 78);
+      ctx.fillStyle = '#059669';
+      ctx.font = 'bold 18px Inter, sans-serif';
+      ctx.fillText('BIOLOGY • SAMPLE 16:9 FLASHCARD', 56, 146);
 
       ctx.fillStyle = '#1e293b';
       ctx.font = '22px Inter, sans-serif';
-      const lines = [
-        '• Nucleus: Stores DNA and coordinates cell division & growth.',
-        '• Mitochondria: Powerhouse of the cell — produces ATP energy.',
-        '• Ribosomes: Synthesize proteins from amino acids.',
+      [
+        '• Nucleus: Stores DNA and coordinates cell growth & division.',
+        '• Mitochondria: Generates ATP cellular energy via respiration.',
+        '• Ribosomes: Synthesize proteins from amino acid chains.',
         '• Endoplasmic Reticulum: Rough (proteins) & Smooth (lipids).',
-        '• Golgi Apparatus: Packages and ships cellular proteins.',
-        '• Tap this card anytime to open Auto-Landscape fullscreen!'
-      ];
-      lines.forEach((line, i) => ctx.fillText(line, 60, 206 + i * 44));
+        '• Golgi Apparatus: Modifies, sorts, and ships proteins.',
+        '• Tap card in fullscreen to hide controls for clean reading!'
+      ].forEach((line, i) => ctx.fillText(line, 56, 206 + i * 44));
       return c.toDataURL('image/jpeg', 0.85);
+    }
+
+    function createStatsSampleCard() {
+      const c = document.createElement('canvas');
+      c.width = 960; c.height = 540;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, c.width, c.height);
+      // Top violet accent bar
+      ctx.fillStyle = '#8b5cf6';
+      ctx.fillRect(0, 0, c.width, 14);
+
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 34px Inter, sans-serif';
+      ctx.fillText('Normal Distribution (Bell Curve)', 56, 74);
+      ctx.fillStyle = '#7c3aed';
+      ctx.font = 'bold 18px Inter, sans-serif';
+      ctx.fillText('STATISTICS • EMPIRICAL RULE (68 - 95 - 99.7)', 56, 108);
+
+      // Draw shaded Bell Curve on the left
+      const cx = 310, baseY = 400, amp = 200, sigma = 72;
+      const drawShadedBand = (zMin, zMax, color) => {
+        ctx.beginPath();
+        ctx.moveTo(cx + zMin * sigma, baseY);
+        for (let z = zMin; z <= zMax; z += 0.05) {
+          const x = cx + z * sigma;
+          const y = baseY - amp * Math.exp(-0.5 * z * z);
+          ctx.lineTo(x, y);
+        }
+        ctx.lineTo(cx + zMax * sigma, baseY);
+        ctx.closePath();
+        ctx.fillStyle = color;
+        ctx.fill();
+      };
+      drawShadedBand(-3, 3, 'rgba(139, 92, 246, 0.14)');
+      drawShadedBand(-2, 2, 'rgba(139, 92, 246, 0.25)');
+      drawShadedBand(-1, 1, 'rgba(124, 58, 237, 0.42)');
+
+      // Bell curve outline
+      ctx.beginPath();
+      for (let z = -3.2; z <= 3.2; z += 0.04) {
+        const x = cx + z * sigma;
+        const y = baseY - amp * Math.exp(-0.5 * z * z);
+        if (z === -3.2) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = '#6d28d9';
+      ctx.lineWidth = 4;
+      ctx.stroke();
+
+      // Baseline
+      ctx.beginPath();
+      ctx.moveTo(60, baseY);
+      ctx.lineTo(560, baseY);
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      // Axis labels
+      ctx.fillStyle = '#334155';
+      ctx.font = 'bold 16px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ['-3σ', '-2σ', '-1σ', 'μ', '+1σ', '+2σ', '+3σ'].forEach((lbl, i) => {
+        ctx.fillText(lbl, cx + (i - 3) * sigma, baseY + 26);
+      });
+      ctx.textAlign = 'left';
+
+      // Formulas box on the right
+      ctx.fillStyle = '#f5f3ff';
+      ctx.fillRect(600, 150, 310, 276);
+      ctx.strokeStyle = '#ddd6fe';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(600, 150, 310, 276);
+
+      ctx.fillStyle = '#4c1d95';
+      ctx.font = 'bold 20px Inter, sans-serif';
+      ctx.fillText('Key Formulas', 626, 192);
+      ctx.fillStyle = '#1e293b';
+      ctx.font = '18px Inter, sans-serif';
+      ctx.fillText('• Z-score:  z = (x − μ) / σ', 626, 238);
+      ctx.fillText('• ±1σ:  68.2% of data', 626, 282);
+      ctx.fillText('• ±2σ:  95.4% of data', 626, 326);
+      ctx.fillText('• ±3σ:  99.7% of data', 626, 370);
+      ctx.fillStyle = '#64748b';
+      ctx.font = '15px Inter, sans-serif';
+      ctx.fillText('Mean (μ) = Median = Mode', 626, 404);
+
+      return c.toDataURL('image/jpeg', 0.85);
+    }
+
+    function createStatisticsSubject() {
+      return {
+        id: 'subj-stats-sample',
+        name: 'Statistics',
+        icon: '📊',
+        color: 'violet',
+        topics: [
+          {
+            id: 'topic-prob-sample',
+            name: 'Probability & Distributions',
+            cards: [
+              {
+                id: 'card-stats-1',
+                title: 'Normal Distribution & Z-Score',
+                importance: 'high',
+                imageDataUrl: createStatsSampleCard(),
+                createdAt: Date.now()
+              }
+            ]
+          }
+        ]
+      };
     }
 
     function getDefaultData() {
@@ -564,42 +770,47 @@
                 name: 'Cell Structure',
                 cards: [
                   {
-                    id: 'card-sample-1',
+                    id: 'card-bio-1',
                     title: 'Eukaryotic Cell Organelles',
-                    imageDataUrl: createSampleCardDataUrl(),
+                    importance: 'medium',
+                    imageDataUrl: createBiologySampleCard(),
                     createdAt: Date.now()
                   }
                 ]
               }
             ]
-          }
+          },
+          createStatisticsSubject()
         ]
       };
     }
 
-    // Application State
     let state = {
       data: { subjects: [] },
       currentSubjectId: null,
       currentTopicId: null,
+      importanceFilter: 'all',
+      saveImportance: 'medium',
       viewerCards: [],
       viewerIndex: 0,
       viewerZoomed: false,
       viewerRotated: false,
+      viewerClean: false,
       newSubjIcon: SUBJECT_ICONS[0],
       newSubjColor: SUBJECT_COLORS[0].id,
       // Scanner state
       stream: null,
       facingMode: 'environment',
-      sourceImage: null, // HTMLImageElement or Canvas
-      corners: [],       // 4 points in normalized [0..1] image coords: TL, TR, BR, BL
+      sourceImage: null,
+      corners: [],
       activeCornerIdx: -1,
       warpedCanvas: null,
       filterMode: 'bw',
       fitMode: 'fit-white',
       brightness: 10,
       contrast: 35,
-      pendingInlineTopic: false
+      // Rename handler
+      renameCallback: null
     };
 
     // =========================================================================
@@ -607,16 +818,30 @@
     // =========================================================================
     function loadData() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && Array.isArray(parsed.subjects)) {
+            // Ensure Statistics exists if migrating from an older save without it
+            const hasStats = parsed.subjects.some(s => s.name.toLowerCase() === 'statistics');
+            if (!hasStats) {
+              parsed.subjects.push(createStatisticsSubject());
+            }
+            // Ensure every card has an importance tag
+            parsed.subjects.forEach(s => {
+              s.topics.forEach(t => {
+                t.cards.forEach(c => {
+                  if (!c.importance) c.importance = 'medium';
+                });
+              });
+            });
             state.data = parsed;
+            saveData();
             return;
           }
         }
       } catch (e) {
-        console.warn('Failed to parse localStorage', e);
+        console.warn('Failed to load localStorage', e);
       }
       state.data = getDefaultData();
       saveData();
@@ -638,8 +863,7 @@
       if (!el) return;
       try {
         const bytes = new Blob([localStorage.getItem(STORAGE_KEY) || '']).size;
-        const mb = (bytes / (1024 * 1024)).toFixed(2);
-        el.textContent = `${mb} MB used in browser`;
+        el.textContent = `${(bytes / (1024 * 1024)).toFixed(2)} MB stored`;
       } catch {
         el.textContent = 'Local storage active';
       }
@@ -659,8 +883,17 @@
 
     function getCurrentTopic() {
       const s = getCurrentSubject();
-      if (!s) return null;
-      return s.topics.find(t => t.id === state.currentTopicId) || null;
+      return s ? s.topics.find(t => t.id === state.currentTopicId) || null : null;
+    }
+
+    function cycleImportance(current) {
+      if (current === 'high') return 'medium';
+      if (current === 'medium') return 'low';
+      return 'high';
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
     }
 
     function showToast(msg, type = 'success') {
@@ -668,17 +901,37 @@
       const div = document.createElement('div');
       const colors = type === 'error'
         ? 'bg-rose-600 text-white'
-        : 'bg-slate-900 dark:bg-white text-white dark:text-slate-900';
-      div.className = `pointer-events-auto px-4 py-2.5 rounded-xl text-sm font-semibold shadow-xl ${colors} transition-all duration-300 translate-y-2 opacity-0`;
+        : 'bg-slate-900 dark:bg-white text-white dark:text-slate-950';
+      div.className = `pointer-events-auto px-4 py-2.5 rounded-xl text-sm font-bold shadow-xl ${colors} transition-all duration-300 translate-y-2 opacity-0`;
       div.textContent = msg;
       container.appendChild(div);
       requestAnimationFrame(() => div.classList.remove('translate-y-2', 'opacity-0'));
       setTimeout(() => {
         div.classList.add('opacity-0', 'translate-y-2');
         setTimeout(() => div.remove(), 300);
-      }, 2600);
+      }, 2400);
     }
 
+    // Custom Rename Modal
+    function openRenameModal(title, currentValue, onSave) {
+      document.getElementById('renameModalTitle').textContent = title;
+      const input = document.getElementById('inputRenameValue');
+      input.value = currentValue || '';
+      state.renameCallback = onSave;
+      document.getElementById('modalRename').classList.remove('hidden');
+      setTimeout(() => { input.focus(); input.select(); }, 50);
+    }
+
+    document.getElementById('formRename').addEventListener('submit', e => {
+      e.preventDefault();
+      const val = document.getElementById('inputRenameValue').value.trim();
+      if (!val) return;
+      document.getElementById('modalRename').classList.add('hidden');
+      if (state.renameCallback) state.renameCallback(val);
+      state.renameCallback = null;
+    });
+
+    // Custom Confirm Modal
     let confirmResolver = null;
     function showConfirm(title, message) {
       document.getElementById('confirmTitle').textContent = title;
@@ -702,12 +955,12 @@
       const bc = document.getElementById('breadcrumbs');
       const s = getCurrentSubject();
       const t = getCurrentTopic();
-      let html = `<button data-nav="home" class="hover:text-brand-600 dark:hover:text-brand-400 font-medium transition">Home</button>`;
+      let html = `<button data-nav="home" class="hover:text-indigo-500 font-semibold transition">FlashSnap</button>`;
       if (s) {
-        html += `<span>›</span><button data-nav="subject" class="hover:text-brand-600 dark:hover:text-brand-400 font-medium transition ${!t ? 'text-slate-900 dark:text-white font-semibold' : ''}">${escapeHtml(s.name)}</button>`;
+        html += `<span class="opacity-50">›</span><button data-nav="subject" class="hover:text-indigo-500 font-semibold transition ${!t ? 'text-slate-900 dark:text-white' : ''}">${escapeHtml(s.name)}</button>`;
       }
       if (t) {
-        html += `<span>›</span><span class="text-slate-900 dark:text-white font-semibold">${escapeHtml(t.name)}</span>`;
+        html += `<span class="opacity-50">›</span><span class="text-slate-900 dark:text-white font-bold">${escapeHtml(t.name)}</span>`;
       }
       bc.innerHTML = html;
       bc.querySelectorAll('[data-nav]').forEach(btn => {
@@ -723,30 +976,15 @@
       });
     }
 
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
-    }
-
     function renderApp() {
       renderBreadcrumbs();
-      const vSubj = document.getElementById('viewSubjects');
-      const vTopic = document.getElementById('viewTopics');
-      const vCards = document.getElementById('viewCards');
+      document.getElementById('viewSubjects').classList.toggle('hidden', !!state.currentSubjectId);
+      document.getElementById('viewTopics').classList.toggle('hidden', !(state.currentSubjectId && !state.currentTopicId));
+      document.getElementById('viewCards').classList.toggle('hidden', !(state.currentSubjectId && state.currentTopicId));
 
-      vSubj.classList.add('hidden');
-      vTopic.classList.add('hidden');
-      vCards.classList.add('hidden');
-
-      if (!state.currentSubjectId) {
-        vSubj.classList.remove('hidden');
-        renderSubjects();
-      } else if (!state.currentTopicId) {
-        vTopic.classList.remove('hidden');
-        renderTopics();
-      } else {
-        vCards.classList.remove('hidden');
-        renderCards();
-      }
+      if (!state.currentSubjectId) renderSubjects();
+      else if (!state.currentTopicId) renderTopics();
+      else renderCards();
     }
 
     function renderSubjects() {
@@ -762,10 +1000,10 @@
 
       if (state.data.subjects.length === 0) {
         grid.innerHTML = `
-          <div class="col-span-full bg-white dark:bg-slate-900 border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-2xl p-10 text-center">
-            <div class="text-4xl mb-2">📚</div>
-            <h3 class="font-bold text-lg">No subjects yet</h3>
-            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Create a subject or scan a page to get started.</p>
+          <div class="col-span-full bg-white/70 dark:bg-slate-900/60 backdrop-blur border-2 border-dashed border-slate-300 dark:border-white/15 rounded-2xl p-10 text-center">
+            <div class="text-4xl mb-2">⚡</div>
+            <h3 class="font-extrabold text-lg">Welcome to FlashSnap</h3>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Create a subject or tap Snap Page to scan your first note.</p>
           </div>`;
         return;
       }
@@ -774,14 +1012,27 @@
         const c = getColorStyle(s.color);
         const cardCount = s.topics.reduce((acc, t) => acc + t.cards.length, 0);
         return `
-          <div data-open-subject="${s.id}" class="group cursor-pointer bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-brand-400 dark:hover:border-brand-500 rounded-2xl p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-4">
-            <div class="flex items-start justify-between">
-              <div class="w-12 h-12 rounded-2xl ${c.bg} flex items-center justify-center text-2xl">${s.icon}</div>
-              <span class="w-2.5 h-2.5 rounded-full ${c.dot} mt-1"></span>
-            </div>
-            <div>
-              <h3 class="font-bold text-lg group-hover:text-brand-600 dark:group-hover:text-brand-400 transition truncate">${escapeHtml(s.name)}</h3>
-              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${s.topics.length} Topic${s.topics.length !== 1 ? 's' : ''} • ${cardCount} Flashcard${cardCount !== 1 ? 's' : ''}</p>
+          <div data-open-subject="${s.id}" class="group relative cursor-pointer bg-white/80 dark:bg-slate-900/65 backdrop-blur-xl border border-slate-200/80 dark:border-white/10 ${c.border} rounded-2xl overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between">
+            <div class="h-1.5 w-full bg-gradient-to-r ${c.grad}"></div>
+            <div class="p-5 space-y-4">
+              <div class="flex items-start justify-between gap-2">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br ${c.grad} text-white flex items-center justify-center text-2xl shadow-md">${s.icon}</div>
+                <div class="flex items-center gap-1">
+                  <button type="button" data-rename-subject="${s.id}" title="Rename Subject" class="p-2 rounded-xl text-slate-400 hover:text-indigo-500 hover:bg-slate-100 dark:hover:bg-white/10 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536M9 11l6-6 3 3-6 6H9v-3z"/></svg>
+                  </button>
+                  <button type="button" data-del-subject="${s.id}" title="Delete Subject" class="p-2 rounded-xl text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/15 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                  </button>
+                </div>
+              </div>
+              <div>
+                <h3 class="font-extrabold text-xl tracking-tight group-hover:text-indigo-600 dark:group-hover:text-indigo-300 transition truncate">${escapeHtml(s.name)}</h3>
+                <div class="flex items-center gap-2 mt-2">
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${c.soft}">${s.topics.length} Topic${s.topics.length !== 1 ? 's' : ''}</span>
+                  <span class="text-xs font-medium text-slate-500 dark:text-slate-400">${cardCount} Card${cardCount !== 1 ? 's' : ''}</span>
+                </div>
+              </div>
             </div>
           </div>`;
       }).join('');
@@ -793,6 +1044,34 @@
           renderApp();
         });
       });
+
+      grid.querySelectorAll('[data-rename-subject]').forEach(btn => {
+        btn.addEventListener('click', e => {
+          e.stopPropagation();
+          const subj = state.data.subjects.find(s => s.id === btn.dataset.renameSubject);
+          if (!subj) return;
+          openRenameModal('Rename Subject', subj.name, newName => {
+            subj.name = newName;
+            saveData();
+            showToast(`Renamed to "${newName}"`);
+            renderApp();
+          });
+        });
+      });
+
+      grid.querySelectorAll('[data-del-subject]').forEach(btn => {
+        btn.addEventListener('click', async e => {
+          e.stopPropagation();
+          const subj = state.data.subjects.find(s => s.id === btn.dataset.delSubject);
+          if (!subj) return;
+          const ok = await showConfirm('Delete Subject?', `Delete "${subj.name}" and all its topics and flashcards?`);
+          if (!ok) return;
+          state.data.subjects = state.data.subjects.filter(s => s.id !== subj.id);
+          saveData();
+          showToast('Subject deleted');
+          renderApp();
+        });
+      });
     }
 
     function renderTopics() {
@@ -800,7 +1079,7 @@
       if (!s) { state.currentSubjectId = null; return renderApp(); }
       const c = getColorStyle(s.color);
       const iconEl = document.getElementById('topicViewSubjectIcon');
-      iconEl.className = `w-12 h-12 rounded-2xl ${c.bg} flex items-center justify-center text-2xl shadow-sm`;
+      iconEl.className = `w-14 h-14 rounded-2xl bg-gradient-to-br ${c.grad} text-white flex items-center justify-center text-3xl shadow-lg`;
       iconEl.textContent = s.icon;
       document.getElementById('topicViewSubjectTitle').textContent = s.name;
       const totalCards = s.topics.reduce((a, t) => a + t.cards.length, 0);
@@ -809,66 +1088,176 @@
       const grid = document.getElementById('topicsGrid');
       if (s.topics.length === 0) {
         grid.innerHTML = `
-          <div class="col-span-full bg-white dark:bg-slate-900 border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-2xl p-10 text-center">
+          <div class="col-span-full bg-white/70 dark:bg-slate-900/60 backdrop-blur border-2 border-dashed border-slate-300 dark:border-white/15 rounded-2xl p-10 text-center">
             <div class="text-4xl mb-2">🗂️</div>
-            <h3 class="font-bold text-lg">No topics in ${escapeHtml(s.name)}</h3>
+            <h3 class="font-extrabold text-lg">No topics in ${escapeHtml(s.name)}</h3>
             <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Click "New Topic" to start organizing your flashcards.</p>
           </div>`;
         return;
       }
 
       grid.innerHTML = s.topics.map(t => `
-        <div data-open-topic="${t.id}" class="group cursor-pointer bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-brand-400 dark:hover:border-brand-500 rounded-2xl p-5 shadow-sm hover:shadow-md transition flex items-center justify-between gap-3">
+        <div data-open-topic="${t.id}" class="group cursor-pointer bg-white/80 dark:bg-slate-900/65 backdrop-blur-xl border border-slate-200/80 dark:border-white/10 hover:border-indigo-400 rounded-2xl p-5 shadow-sm hover:shadow-lg transition flex items-center justify-between gap-3">
           <div class="min-w-0">
-            <h3 class="font-bold text-base group-hover:text-brand-600 dark:group-hover:text-brand-400 transition truncate">${escapeHtml(t.name)}</h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${t.cards.length} 16:9 Card${t.cards.length !== 1 ? 's' : ''}</p>
+            <h3 class="font-extrabold text-base group-hover:text-indigo-600 dark:group-hover:text-indigo-300 transition truncate">${escapeHtml(t.name)}</h3>
+            <p class="text-xs font-medium text-slate-500 dark:text-slate-400 mt-1">${t.cards.length} 16:9 Card${t.cards.length !== 1 ? 's' : ''}</p>
           </div>
-          <div class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 group-hover:bg-brand-50 dark:group-hover:bg-brand-950/60 flex items-center justify-center text-slate-500 group-hover:text-brand-600 transition shrink-0">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" data-rename-topic="${t.id}" title="Rename Topic" class="p-2 rounded-xl text-slate-400 hover:text-indigo-500 hover:bg-slate-100 dark:hover:bg-white/10 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536M9 11l6-6 3 3-6 6H9v-3z"/></svg>
+            </button>
+            <button type="button" data-del-topic="${t.id}" title="Delete Topic" class="p-2 rounded-xl text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/15 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+            </button>
           </div>
         </div>`).join('');
 
       grid.querySelectorAll('[data-open-topic]').forEach(el => {
         el.addEventListener('click', () => {
           state.currentTopicId = el.dataset.openTopic;
+          state.importanceFilter = 'all';
           renderApp();
         });
+      });
+
+      grid.querySelectorAll('[data-rename-topic]').forEach(btn => {
+        btn.addEventListener('click', e => {
+          e.stopPropagation();
+          const t = s.topics.find(x => x.id === btn.dataset.renameTopic);
+          if (!t) return;
+          openRenameModal('Rename Topic', t.name, newName => {
+            t.name = newName;
+            saveData();
+            showToast(`Renamed to "${newName}"`);
+            renderApp();
+          });
+        });
+      });
+
+      grid.querySelectorAll('[data-del-topic]').forEach(btn => {
+        btn.addEventListener('click', async e => {
+          e.stopPropagation();
+          const t = s.topics.find(x => x.id === btn.dataset.delTopic);
+          if (!t) return;
+          const ok = await showConfirm('Delete Topic?', `Delete "${t.name}" and all its flashcards?`);
+          if (!ok) return;
+          s.topics = s.topics.filter(x => x.id !== t.id);
+          saveData();
+          showToast('Topic deleted');
+          renderApp();
+        });
+      });
+    }
+
+    function updateImportanceFilterPills() {
+      document.querySelectorAll('.imp-filter-btn').forEach(btn => {
+        const f = btn.dataset.impFilter;
+        const active = f === state.importanceFilter;
+        if (f === 'all') {
+          btn.className = active
+            ? 'imp-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold transition bg-indigo-600 text-white shadow-sm'
+            : 'imp-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold transition bg-white/70 dark:bg-slate-900/60 border border-slate-300 dark:border-white/15 text-slate-600 dark:text-slate-300';
+        } else if (f === 'high') {
+          btn.className = active
+            ? 'imp-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold transition bg-rose-600 text-white shadow-sm'
+            : 'imp-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold transition bg-white/70 dark:bg-slate-900/60 border border-rose-300/70 dark:border-rose-500/30 text-rose-600 dark:text-rose-300';
+        } else if (f === 'medium') {
+          btn.className = active
+            ? 'imp-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold transition bg-amber-400 text-slate-950 shadow-sm'
+            : 'imp-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold transition bg-white/70 dark:bg-slate-900/60 border border-amber-300/70 dark:border-amber-500/30 text-amber-600 dark:text-amber-300';
+        } else {
+          btn.className = active
+            ? 'imp-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold transition bg-cyan-500 text-white shadow-sm'
+            : 'imp-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold transition bg-white/70 dark:bg-slate-900/60 border border-cyan-300/70 dark:border-cyan-500/30 text-cyan-600 dark:text-cyan-300';
+        }
       });
     }
 
     function renderCards() {
       const t = getCurrentTopic();
       if (!t) { state.currentTopicId = null; return renderApp(); }
+      updateImportanceFilterPills();
+
+      const filtered = state.importanceFilter === 'all'
+        ? t.cards
+        : t.cards.filter(c => (c.importance || 'medium') === state.importanceFilter);
+
       document.getElementById('cardViewTopicTitle').textContent = t.name;
-      document.getElementById('cardViewTopicMeta').textContent = `${t.cards.length} Flashcard${t.cards.length !== 1 ? 's' : ''} • Tap any card to open auto-landscape fullscreen viewer.`;
+      document.getElementById('cardViewTopicMeta').textContent =
+        `${filtered.length} of ${t.cards.length} Flashcard${t.cards.length !== 1 ? 's' : ''} • Tap a card to open auto-landscape previewer.`;
 
       const grid = document.getElementById('cardsGrid');
-      if (t.cards.length === 0) {
+      if (filtered.length === 0) {
         grid.innerHTML = `
-          <div class="col-span-full bg-white dark:bg-slate-900 border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-2xl p-10 text-center">
+          <div class="col-span-full bg-white/70 dark:bg-slate-900/60 backdrop-blur border-2 border-dashed border-slate-300 dark:border-white/15 rounded-2xl p-10 text-center">
             <div class="text-4xl mb-2">📸</div>
-            <h3 class="font-bold text-lg">No flashcards yet</h3>
-            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Tap "+ Capture Card" to scan a page into a 16:9 PDF-like flashcard.</p>
+            <h3 class="font-extrabold text-lg">${t.cards.length === 0 ? 'No flashcards yet' : 'No cards match this filter'}</h3>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">${t.cards.length === 0 ? 'Tap "+ Snap Card" to capture a 16:9 PDF-like flashcard.' : 'Try switching the Importance filter to All.'}</p>
           </div>`;
         return;
       }
 
-      grid.innerHTML = t.cards.map((card, idx) => `
-        <div data-open-card="${idx}" class="group cursor-pointer bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-brand-500 rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition">
-          <div class="w-full aspect-video bg-slate-100 dark:bg-slate-800 overflow-hidden relative">
-            <img src="${card.imageDataUrl}" alt="${escapeHtml(card.title || 'Flashcard')}" class="w-full h-full object-cover group-hover:scale-[1.02] transition duration-300" />
-            <div class="absolute bottom-2 right-2 px-2 py-0.5 rounded-md bg-black/60 text-white text-[10px] font-semibold backdrop-blur">16:9</div>
-          </div>
-          <div class="px-3.5 py-2.5 flex items-center justify-between gap-2">
-            <span class="text-sm font-semibold truncate">${escapeHtml(card.title || 'Untitled Scan')}</span>
-            <span class="text-[11px] text-slate-400 shrink-0">#${idx + 1}</span>
-          </div>
-        </div>`).join('');
+      grid.innerHTML = filtered.map((card, idx) => {
+        const imp = IMPORTANCE_META[card.importance || 'medium'] || IMPORTANCE_META.medium;
+        return `
+          <div data-open-card="${card.id}" class="group cursor-pointer bg-white/85 dark:bg-slate-900/70 backdrop-blur-xl border border-slate-200/80 dark:border-white/10 hover:border-indigo-400 rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition">
+            <div class="w-full aspect-video bg-slate-100 dark:bg-slate-800 overflow-hidden relative">
+              <img src="${card.imageDataUrl}" alt="${escapeHtml(card.title || 'Flashcard')}" class="w-full h-full object-cover group-hover:scale-[1.02] transition duration-300" />
+              <button type="button" data-cycle-imp="${card.id}" title="Tap to change Importance" class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold backdrop-blur transition active:scale-90 ${imp.cls}">${imp.emoji} ${imp.label}</button>
+              <div class="absolute bottom-2 right-2 px-2 py-0.5 rounded-md bg-black/65 text-white text-[10px] font-bold backdrop-blur">16:9</div>
+            </div>
+            <div class="px-3.5 py-2.5 flex items-center justify-between gap-2">
+              <span class="text-sm font-bold truncate">${escapeHtml(card.title || 'Untitled Scan')}</span>
+              <div class="flex items-center gap-0.5 shrink-0">
+                <button type="button" data-rename-card="${card.id}" title="Rename Flashcard" class="p-1.5 rounded-lg text-slate-400 hover:text-indigo-500 hover:bg-slate-100 dark:hover:bg-white/10 transition">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536M9 11l6-6 3 3-6 6H9v-3z"/></svg>
+                </button>
+                <span class="text-[11px] text-slate-400 font-semibold px-1">#${idx + 1}</span>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
 
       grid.querySelectorAll('[data-open-card]').forEach(el => {
-        el.addEventListener('click', () => openViewer(t.cards, Number(el.dataset.openCard)));
+        el.addEventListener('click', () => {
+          const i = filtered.findIndex(c => c.id === el.dataset.openCard);
+          openViewer(filtered, Math.max(0, i));
+        });
+      });
+
+      grid.querySelectorAll('[data-cycle-imp]').forEach(btn => {
+        btn.addEventListener('click', e => {
+          e.stopPropagation();
+          const card = t.cards.find(c => c.id === btn.dataset.cycleImp);
+          if (!card) return;
+          card.importance = cycleImportance(card.importance || 'medium');
+          saveData();
+          showToast(`Importance set to ${IMPORTANCE_META[card.importance].label}`);
+          renderCards();
+        });
+      });
+
+      grid.querySelectorAll('[data-rename-card]').forEach(btn => {
+        btn.addEventListener('click', e => {
+          e.stopPropagation();
+          const card = t.cards.find(c => c.id === btn.dataset.renameCard);
+          if (!card) return;
+          openRenameModal('Rename Flashcard', card.title, newName => {
+            card.title = newName;
+            saveData();
+            showToast(`Renamed to "${newName}"`);
+            renderCards();
+          });
+        });
       });
     }
+
+    document.querySelectorAll('.imp-filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.importanceFilter = btn.dataset.impFilter;
+        renderCards();
+      });
+    });
 
     // =========================================================================
     // 4. SUBJECT & TOPIC MODALS
@@ -876,7 +1265,7 @@
     function initPickers() {
       const iconPicker = document.getElementById('subjectIconPicker');
       iconPicker.innerHTML = SUBJECT_ICONS.map(ic =>
-        `<button type="button" data-icon="${ic}" class="w-10 h-10 rounded-xl text-xl flex items-center justify-center border ${ic === state.newSubjIcon ? 'border-brand-500 bg-brand-50 dark:bg-brand-950/60' : 'border-slate-200 dark:border-slate-700'} transition">${ic}</button>`
+        `<button type="button" data-icon="${ic}" class="w-10 h-10 rounded-xl text-xl flex items-center justify-center border ${ic === state.newSubjIcon ? 'border-indigo-500 bg-indigo-500/15' : 'border-slate-200 dark:border-slate-700'} transition">${ic}</button>`
       ).join('');
       iconPicker.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
         state.newSubjIcon = b.dataset.icon;
@@ -885,7 +1274,7 @@
 
       const colorPicker = document.getElementById('subjectColorPicker');
       colorPicker.innerHTML = SUBJECT_COLORS.map(c =>
-        `<button type="button" data-color="${c.id}" class="w-8 h-8 rounded-full ${c.dot} ${c.id === state.newSubjColor ? 'ring-2 ring-offset-2 ring-brand-500 dark:ring-offset-slate-900' : ''} transition"></button>`
+        `<button type="button" data-color="${c.id}" class="w-8 h-8 rounded-full bg-gradient-to-br ${c.grad} ${c.id === state.newSubjColor ? 'ring-2 ring-offset-2 ring-indigo-500 dark:ring-offset-slate-900' : ''} transition"></button>`
       ).join('');
       colorPicker.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
         state.newSubjColor = b.dataset.color;
@@ -937,6 +1326,28 @@
       renderApp();
     });
 
+    document.getElementById('btnRenameCurrentSubject').addEventListener('click', () => {
+      const s = getCurrentSubject();
+      if (!s) return;
+      openRenameModal('Rename Subject', s.name, newName => {
+        s.name = newName;
+        saveData();
+        showToast(`Renamed to "${newName}"`);
+        renderApp();
+      });
+    });
+
+    document.getElementById('btnRenameCurrentTopic').addEventListener('click', () => {
+      const t = getCurrentTopic();
+      if (!t) return;
+      openRenameModal('Rename Topic', t.name, newName => {
+        t.name = newName;
+        saveData();
+        showToast(`Renamed to "${newName}"`);
+        renderApp();
+      });
+    });
+
     document.getElementById('btnDeleteCurrentSubject').addEventListener('click', async () => {
       const s = getCurrentSubject();
       if (!s) return;
@@ -963,7 +1374,6 @@
       renderApp();
     });
 
-    // Navigation buttons
     document.getElementById('btnGoHome').addEventListener('click', () => {
       state.currentSubjectId = null; state.currentTopicId = null; renderApp();
     });
@@ -971,14 +1381,11 @@
       state.currentSubjectId = null; state.currentTopicId = null; renderApp();
     });
     document.getElementById('mobNavAdd').addEventListener('click', () => {
-      if (state.currentSubjectId && !state.currentTopicId) {
-        document.getElementById('btnOpenAddTopic').click();
-      } else {
-        document.getElementById('btnOpenAddSubject').click();
-      }
+      if (state.currentSubjectId && !state.currentTopicId) document.getElementById('btnOpenAddTopic').click();
+      else document.getElementById('btnOpenAddSubject').click();
     });
 
-    // Dark Mode Toggle
+    // Theme toggle
     document.getElementById('btnToggleTheme').addEventListener('click', () => {
       const isDark = document.documentElement.classList.toggle('dark');
       localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
@@ -996,7 +1403,7 @@
         const el = document.getElementById(`stepDot${i}`);
         if (!el) return;
         el.className = i === step
-          ? 'px-2.5 py-1 rounded-full bg-brand-600 text-white'
+          ? 'px-2.5 py-1 rounded-full bg-indigo-600 text-white'
           : 'px-2.5 py-1 rounded-full bg-slate-800 text-slate-400';
       });
     }
@@ -1012,8 +1419,7 @@
         state.stream.getTracks().forEach(t => t.stop());
         state.stream = null;
       }
-      const video = document.getElementById('cameraVideo');
-      video.srcObject = null;
+      document.getElementById('cameraVideo').srcObject = null;
     }
 
     function closeScanner() {
@@ -1065,7 +1471,7 @@
     document.getElementById('btnCaptureShutter').addEventListener('click', () => {
       const video = document.getElementById('cameraVideo');
       if (!video.videoWidth || !video.videoHeight) {
-        showToast('Camera still starting — or tap Phone Cam / Upload', 'error');
+        showToast('Camera starting — or tap Phone Cam / Upload', 'error');
         return;
       }
       const c = document.createElement('canvas');
@@ -1090,7 +1496,7 @@
     document.getElementById('btnCloseScanner').addEventListener('click', closeScanner);
     document.getElementById('btnRetakePhoto').addEventListener('click', () => { setScannerStep(1); startCamera(); });
 
-    // --- 4-Dot Perspective Cropper ---
+    // 4-Dot Perspective Cropper
     const cropCanvas = document.getElementById('cropCanvas');
     const cropCtx = cropCanvas.getContext('2d');
     const loupeCanvas = document.getElementById('loupeCanvas');
@@ -1098,10 +1504,10 @@
 
     function resetCorners() {
       state.corners = [
-        { x: 0.08, y: 0.08 }, // TL
-        { x: 0.92, y: 0.08 }, // TR
-        { x: 0.92, y: 0.92 }, // BR
-        { x: 0.08, y: 0.92 }  // BL
+        { x: 0.08, y: 0.08 },
+        { x: 0.92, y: 0.08 },
+        { x: 0.92, y: 0.92 },
+        { x: 0.08, y: 0.92 }
       ];
       drawCropCanvas();
     }
@@ -1110,9 +1516,7 @@
       const src = state.sourceImage;
       const srcW = src.width || src.videoWidth;
       const srcH = src.height || src.videoHeight;
-      // Cap canvas working resolution for smooth mobile dragging
-      const maxDim = 1100;
-      const scale = Math.min(1, maxDim / Math.max(srcW, srcH));
+      const scale = Math.min(1, 1100 / Math.max(srcW, srcH));
       cropCanvas.width = Math.round(srcW * scale);
       cropCanvas.height = Math.round(srcH * scale);
       resetCorners();
@@ -1128,9 +1532,8 @@
       cropCtx.clearRect(0, 0, w, h);
       cropCtx.drawImage(state.sourceImage, 0, 0, w, h);
 
-      // Darken outside region
       cropCtx.save();
-      cropCtx.fillStyle = 'rgba(15, 23, 42, 0.5)';
+      cropCtx.fillStyle = 'rgba(2, 6, 23, 0.52)';
       cropCtx.beginPath();
       cropCtx.rect(0, 0, w, h);
       const pts = state.corners.map(p => ({ x: p.x * w, y: p.y * h }));
@@ -1140,7 +1543,6 @@
       cropCtx.fill('evenodd');
       cropCtx.restore();
 
-      // Bright polygon border
       cropCtx.strokeStyle = '#818cf8';
       cropCtx.lineWidth = Math.max(3, w * 0.004);
       cropCtx.beginPath();
@@ -1149,7 +1551,6 @@
       cropCtx.closePath();
       cropCtx.stroke();
 
-      // 4 draggable corner dots
       const r = Math.max(12, Math.min(20, w * 0.022));
       pts.forEach((p, idx) => {
         cropCtx.beginPath();
@@ -1182,8 +1583,7 @@
       const size = Math.min(state.sourceImage.width, state.sourceImage.height) * 0.16;
       loupeCtx.clearRect(0, 0, 110, 110);
       loupeCtx.drawImage(state.sourceImage, sx - size / 2, sy - size / 2, size, size, 0, 0, 110, 110);
-      // Crosshair
-      loupeCtx.strokeStyle = '#6366f1';
+      loupeCtx.strokeStyle = '#818cf8';
       loupeCtx.lineWidth = 2;
       loupeCtx.beginPath();
       loupeCtx.moveTo(55, 42); loupeCtx.lineTo(55, 68);
@@ -1194,7 +1594,7 @@
     function onDragStart(e) {
       e.preventDefault();
       const pos = getPointerPos(e);
-      let bestIdx = -1, bestDist = 0.09; // generous touch hit target
+      let bestIdx = -1, bestDist = 0.09;
       state.corners.forEach((c, i) => {
         const d = Math.hypot(c.x - pos.x, c.y - pos.y);
         if (d < bestDist) { bestDist = d; bestIdx = i; }
@@ -1228,7 +1628,7 @@
     window.addEventListener('touchmove', onDragMove, { passive: false });
     window.addEventListener('touchend', onDragEnd);
 
-    // --- Pure JS 4-Point Homography (Perspective Warp) ---
+    // Pure JS 4-Point Homography
     function solveLinearSystem(A, b) {
       const n = b.length;
       const M = A.map((row, i) => [...row, b[i]]);
@@ -1250,15 +1650,12 @@
     }
 
     function computeHomography(srcPts, dstPts) {
-      // Maps destination (u,v) -> source (x,y) for inverse mapping
       const A = [], b = [];
       for (let i = 0; i < 4; i++) {
         const u = dstPts[i].x, v = dstPts[i].y;
         const x = srcPts[i].x, y = srcPts[i].y;
-        A.push([u, v, 1, 0, 0, 0, -u * x, -v * x]);
-        b.push(x);
-        A.push([0, 0, 0, u, v, 1, -u * y, -v * y]);
-        b.push(y);
+        A.push([u, v, 1, 0, 0, 0, -u * x, -v * x]); b.push(x);
+        A.push([0, 0, 0, u, v, 1, -u * y, -v * y]); b.push(y);
       }
       const h = solveLinearSystem(A, b);
       return [h[0], h[1], h[2], h[3], h[4], h[5], h[6], h[7], 1];
@@ -1268,14 +1665,12 @@
       const sw = source.width, sh = source.height;
       const srcPts = cornersNorm.map(p => ({ x: p.x * sw, y: p.y * sh }));
 
-      // Draw source to temp canvas to read pixels
       const tmp = document.createElement('canvas');
       tmp.width = sw; tmp.height = sh;
       const tCtx = tmp.getContext('2d');
       tCtx.drawImage(source, 0, 0);
       const srcData = tCtx.getImageData(0, 0, sw, sh).data;
 
-      // Determine output aspect from quad edge lengths
       const topW = Math.hypot(srcPts[1].x - srcPts[0].x, srcPts[1].y - srcPts[0].y);
       const botW = Math.hypot(srcPts[2].x - srcPts[3].x, srcPts[2].y - srcPts[3].y);
       const leftH = Math.hypot(srcPts[3].x - srcPts[0].x, srcPts[3].y - srcPts[0].y);
@@ -1283,8 +1678,7 @@
 
       let dw = Math.round(Math.max(topW, botW));
       let dh = Math.round(Math.max(leftH, rightH));
-      const maxOut = 1280;
-      const scale = Math.min(1, maxOut / Math.max(dw, dh));
+      const scale = Math.min(1, 1280 / Math.max(dw, dh));
       dw = Math.max(200, Math.round(dw * scale));
       dh = Math.max(150, Math.round(dh * scale));
 
@@ -1327,13 +1721,10 @@
 
     document.getElementById('btnBackToCrop').addEventListener('click', () => setScannerStep(2));
 
-    // --- PDF-Like Filters & 16:9 Framing ---
     function render16x9Preview() {
       if (!state.warpedCanvas) return;
       const src = state.warpedCanvas;
       const sw = src.width, sh = src.height;
-
-      // Apply PDF-like filter on a working canvas
       const filtered = document.createElement('canvas');
       filtered.width = sw; filtered.height = sh;
       const fCtx = filtered.getContext('2d');
@@ -1350,7 +1741,6 @@
         if (state.filterMode === 'bw') {
           let lum = 0.299 * r + 0.587 * g + 0.114 * b;
           lum = factor * (lum - 128) + 128 + bright;
-          // Soft adaptive push so paper looks crisp white and ink sharp black
           if (lum > 185) lum = 255;
           else if (lum < 95) lum = Math.max(0, lum * 0.65);
           r = g = b = Math.max(0, Math.min(255, lum));
@@ -1367,16 +1757,15 @@
       }
       fCtx.putImageData(imgData, 0, 0);
 
-      // Composite onto a 16:9 flashcard canvas (1280x720)
       const out = document.getElementById('preview16x9Canvas');
       out.width = 1280; out.height = 720;
       const ctx = out.getContext('2d');
       ctx.fillStyle = state.fitMode === 'fit-dark' ? '#0f172a' : '#ffffff';
       ctx.fillRect(0, 0, 1280, 720);
 
-      const scaleFit = Math.min(1280 / sw, 720 / sh);
-      const scaleFill = Math.max(1280 / sw, 720 / sh);
-      const scale = state.fitMode === 'fill' ? scaleFill : scaleFit;
+      const scale = state.fitMode === 'fill'
+        ? Math.max(1280 / sw, 720 / sh)
+        : Math.min(1280 / sw, 720 / sh);
       const dw = sw * scale, dh = sh * scale;
       ctx.drawImage(filtered, (1280 - dw) / 2, (720 - dh) / 2, dw, dh);
     }
@@ -1386,7 +1775,7 @@
         state.filterMode = btn.dataset.filter;
         document.querySelectorAll('.filter-btn').forEach(b => {
           b.className = b === btn
-            ? 'filter-btn px-2 py-2.5 rounded-xl text-xs font-bold border border-brand-500 bg-brand-600/20 text-brand-200 transition'
+            ? 'filter-btn px-2 py-2.5 rounded-xl text-xs font-bold border border-indigo-500 bg-indigo-600/25 text-indigo-200 transition'
             : 'filter-btn px-2 py-2.5 rounded-xl text-xs font-bold border border-slate-700 bg-slate-800 text-slate-300 transition';
         });
         render16x9Preview();
@@ -1398,10 +1787,33 @@
         state.fitMode = btn.dataset.fit;
         document.querySelectorAll('.fit-btn').forEach(b => {
           b.className = b === btn
-            ? 'fit-btn px-2 py-2 rounded-xl text-xs font-semibold border border-brand-500 bg-brand-600/20 text-brand-200 transition'
+            ? 'fit-btn px-2 py-2 rounded-xl text-xs font-semibold border border-indigo-500 bg-indigo-600/25 text-indigo-200 transition'
             : 'fit-btn px-2 py-2 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800 text-slate-300 transition';
         });
         render16x9Preview();
+      });
+    });
+
+    document.querySelectorAll('.save-imp-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.saveImportance = btn.dataset.saveImp;
+        document.querySelectorAll('.save-imp-btn').forEach(b => {
+          const imp = b.dataset.saveImp;
+          const active = b === btn;
+          if (imp === 'high') {
+            b.className = active
+              ? 'save-imp-btn px-2 py-2 rounded-xl text-xs font-bold border border-rose-400 bg-rose-500/25 text-rose-200 transition'
+              : 'save-imp-btn px-2 py-2 rounded-xl text-xs font-bold border border-slate-700 bg-slate-800 text-rose-300 transition';
+          } else if (imp === 'medium') {
+            b.className = active
+              ? 'save-imp-btn px-2 py-2 rounded-xl text-xs font-bold border border-amber-400 bg-amber-500/25 text-amber-200 transition'
+              : 'save-imp-btn px-2 py-2 rounded-xl text-xs font-bold border border-slate-700 bg-slate-800 text-amber-300 transition';
+          } else {
+            b.className = active
+              ? 'save-imp-btn px-2 py-2 rounded-xl text-xs font-bold border border-cyan-400 bg-cyan-500/25 text-cyan-200 transition'
+              : 'save-imp-btn px-2 py-2 rounded-xl text-xs font-bold border border-slate-700 bg-slate-800 text-cyan-300 transition';
+          }
+        });
       });
     });
 
@@ -1416,7 +1828,6 @@
       render16x9Preview();
     });
 
-    // Save destination dropdowns
     function populateSaveDropdowns(preferredSubjId = null, preferredTopicId = null) {
       const sSel = document.getElementById('selectSaveSubject');
       const tSel = document.getElementById('selectSaveTopic');
@@ -1452,27 +1863,29 @@
     document.getElementById('btnSaveFlashcard').addEventListener('click', () => {
       const sId = document.getElementById('selectSaveSubject').value;
       const tId = document.getElementById('selectSaveTopic').value;
-      let subj = state.data.subjects.find(s => s.id === sId);
-      if (!subj) {
-        showToast('Please create a Subject first', 'error');
-        return;
-      }
+      const subj = state.data.subjects.find(s => s.id === sId);
+      if (!subj) return showToast('Please create a Subject first', 'error');
       let topic = subj.topics.find(t => t.id === tId);
       if (!topic) {
-        // Auto-create a default "General" topic if empty
         topic = { id: uid('topic'), name: 'General', cards: [] };
         subj.topics.push(topic);
       }
 
-      const canvas = document.getElementById('preview16x9Canvas');
-      const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
+      const dataUrl = document.getElementById('preview16x9Canvas').toDataURL('image/jpeg', 0.78);
       const title = document.getElementById('inputCardTitle').value.trim() || `Scan ${topic.cards.length + 1}`;
-      topic.cards.push({ id: uid('card'), title, imageDataUrl: dataUrl, createdAt: Date.now() });
+      topic.cards.push({
+        id: uid('card'),
+        title,
+        importance: state.saveImportance || 'medium',
+        imageDataUrl: dataUrl,
+        createdAt: Date.now()
+      });
 
       if (saveData()) {
         document.getElementById('inputCardTitle').value = '';
         state.currentSubjectId = subj.id;
         state.currentTopicId = topic.id;
+        state.importanceFilter = 'all';
         closeScanner();
         renderApp();
         showToast(`Saved to ${subj.name} › ${topic.name}`);
@@ -1480,33 +1893,32 @@
     });
 
     // =========================================================================
-    // 6. AUTO-LANDSCAPE FULLSCREEN FLASHCARD VIEWER
+    // 6. TAP-TO-HIDE AUTO-LANDSCAPE FULLSCREEN VIEWER
     // =========================================================================
     async function openViewer(cards, index) {
       state.viewerCards = cards;
       state.viewerIndex = index;
       state.viewerZoomed = false;
       state.viewerRotated = false;
+      state.viewerClean = false;
+      const inner = document.getElementById('viewerInner');
+      inner.classList.remove('viewer-clean');
       document.getElementById('viewerModal').classList.remove('hidden');
       updateViewerCard();
 
-      // Request fullscreen & lock landscape automatically where supported
       const modal = document.getElementById('viewerModal');
-      try {
-        if (modal.requestFullscreen) await modal.requestFullscreen();
-      } catch (e) {}
+      try { if (modal.requestFullscreen) await modal.requestFullscreen(); } catch (e) {}
       try {
         if (screen.orientation && screen.orientation.lock) {
           await screen.orientation.lock('landscape');
         } else if (window.innerHeight > window.innerWidth) {
-          // Graceful CSS landscape fallback on portrait phones that block orientation.lock (e.g., iOS Safari)
           state.viewerRotated = true;
-          document.getElementById('viewerInner').classList.add('viewer-rotated');
+          inner.classList.add('viewer-rotated');
         }
       } catch (e) {
         if (window.innerHeight > window.innerWidth) {
           state.viewerRotated = true;
-          document.getElementById('viewerInner').classList.add('viewer-rotated');
+          inner.classList.add('viewer-rotated');
         }
       }
     }
@@ -1516,41 +1928,86 @@
       if (!card) return closeViewer();
       const img = document.getElementById('viewerImg');
       img.src = card.imageDataUrl;
-      img.style.transform = state.viewerZoomed ? 'scale(1.6)' : 'scale(1)';
+      img.style.transform = state.viewerZoomed ? 'scale(1.65)' : 'scale(1)';
       document.getElementById('viewerTitle').textContent = card.title || 'Flashcard';
       document.getElementById('viewerCounter').textContent = `${state.viewerIndex + 1} / ${state.viewerCards.length}`;
+
+      const imp = IMPORTANCE_META[card.importance || 'medium'] || IMPORTANCE_META.medium;
+      const impBtn = document.getElementById('btnViewerImportance');
+      impBtn.textContent = `${imp.emoji} ${imp.label}`;
+      impBtn.className = `px-2 py-0.5 rounded-full text-[10px] font-extrabold transition ${imp.cls}`;
     }
 
     function closeViewer() {
       document.getElementById('viewerModal').classList.add('hidden');
-      document.getElementById('viewerInner').classList.remove('viewer-rotated');
+      const inner = document.getElementById('viewerInner');
+      inner.classList.remove('viewer-rotated', 'viewer-clean');
       state.viewerRotated = false;
       state.viewerZoomed = false;
+      state.viewerClean = false;
       try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
       try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
     }
 
+    // Tap anywhere on image stage to toggle clean preview mode (hides all overlays)
+    document.getElementById('viewerStage').addEventListener('click', () => {
+      state.viewerClean = !state.viewerClean;
+      document.getElementById('viewerInner').classList.toggle('viewer-clean', state.viewerClean);
+    });
+
+    // Stop propagation on all viewer overlay buttons so tapping them doesn't toggle clean mode
+    ['btnCloseViewer', 'btnViewerRename', 'btnViewerImportance', 'btnViewerRotate', 'btnViewerZoom', 'btnViewerDelete', 'btnViewerPrev', 'btnViewerNext']
+      .forEach(id => {
+        document.getElementById(id).addEventListener('click', e => e.stopPropagation());
+      });
+
     document.getElementById('btnCloseViewer').addEventListener('click', closeViewer);
+
+    document.getElementById('btnViewerRename').addEventListener('click', () => {
+      const card = state.viewerCards[state.viewerIndex];
+      if (!card) return;
+      openRenameModal('Rename Flashcard', card.title, newName => {
+        card.title = newName;
+        saveData();
+        updateViewerCard();
+        renderCards();
+        showToast(`Renamed to "${newName}"`);
+      });
+    });
+
+    document.getElementById('btnViewerImportance').addEventListener('click', () => {
+      const card = state.viewerCards[state.viewerIndex];
+      if (!card) return;
+      card.importance = cycleImportance(card.importance || 'medium');
+      saveData();
+      updateViewerCard();
+      renderCards();
+    });
+
     document.getElementById('btnViewerRotate').addEventListener('click', () => {
       state.viewerRotated = !state.viewerRotated;
       document.getElementById('viewerInner').classList.toggle('viewer-rotated', state.viewerRotated);
     });
+
     document.getElementById('btnViewerZoom').addEventListener('click', () => {
       state.viewerZoomed = !state.viewerZoomed;
       updateViewerCard();
     });
+
     document.getElementById('btnViewerPrev').addEventListener('click', () => {
       if (state.viewerCards.length <= 1) return;
       state.viewerIndex = (state.viewerIndex - 1 + state.viewerCards.length) % state.viewerCards.length;
       state.viewerZoomed = false;
       updateViewerCard();
     });
+
     document.getElementById('btnViewerNext').addEventListener('click', () => {
       if (state.viewerCards.length <= 1) return;
       state.viewerIndex = (state.viewerIndex + 1) % state.viewerCards.length;
       state.viewerZoomed = false;
       updateViewerCard();
     });
+
     document.getElementById('btnViewerDelete').addEventListener('click', async () => {
       const ok = await showConfirm('Delete Flashcard?', 'This 16:9 flashcard will be permanently removed.');
       if (!ok) return;
@@ -1558,13 +2015,13 @@
       if (!t) return;
       const cardId = state.viewerCards[state.viewerIndex].id;
       t.cards = t.cards.filter(c => c.id !== cardId);
+      state.viewerCards = state.viewerCards.filter(c => c.id !== cardId);
       saveData();
       showToast('Flashcard deleted');
       renderApp();
-      if (t.cards.length === 0) closeViewer();
+      if (state.viewerCards.length === 0) closeViewer();
       else {
-        state.viewerCards = t.cards;
-        state.viewerIndex = Math.min(state.viewerIndex, t.cards.length - 1);
+        state.viewerIndex = Math.min(state.viewerIndex, state.viewerCards.length - 1);
         updateViewerCard();
       }
     });
@@ -1594,8 +2051,10 @@
     // =========================================================================
     // 7. INITIALIZATION
     // =========================================================================
-    if (localStorage.getItem(THEME_KEY) === 'dark' ||
-        (!localStorage.getItem(THEME_KEY) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+    const savedTheme = localStorage.getItem(THEME_KEY);
+    if (savedTheme === 'light') {
+      document.documentElement.classList.remove('dark');
+    } else {
       document.documentElement.classList.add('dark');
     }
     loadData();
