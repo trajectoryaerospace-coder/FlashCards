@@ -201,9 +201,9 @@
   </nav>
 
   <!-- ==================== SCANNER STUDIO MODAL ==================== -->
-  <div id="scannerModal" class="hidden fixed inset-0 z-50 bg-slate-950 flex flex-col">
-    <!-- Top bar -->
-    <div class="h-14 px-4 flex items-center justify-between bg-slate-900 border-b border-slate-800 text-white shrink-0">
+  <div id="scannerModal" class="hidden fixed inset-0 z-50 bg-black flex flex-col overflow-hidden">
+    <!-- Top bar (shown for Steps 2 & 3; Step 1 uses its own fixed z-[9999] top bar) -->
+    <div id="scannerStudioTopBar" class="hidden h-14 px-4 flex items-center justify-between bg-slate-900 border-b border-slate-800 text-white shrink-0 relative z-20">
       <button id="btnCloseScanner" class="flex items-center gap-1.5 text-sm font-medium text-slate-300 hover:text-white p-2 -ml-2 rounded-lg">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
         Cancel
@@ -218,46 +218,76 @@
       <div class="w-16"></div>
     </div>
 
-    <!-- STEP 1: CAMERA / UPLOAD -->
-    <div id="scanStep1" class="flex-1 flex flex-col items-center justify-between relative overflow-hidden bg-black">
-      <video id="cameraVideo" autoplay playsinline muted class="w-full h-full object-contain"></video>
-      <!-- Camera placeholder if permission denied / unavailable -->
-      <div id="cameraFallback" class="hidden absolute inset-0 flex flex-col items-center justify-center p-6 text-center text-white bg-slate-950">
+    <!-- STEP 1: STRICTLY LAYERED LIVE CAMERA / UPLOAD -->
+    <div id="scanStep1" class="fixed inset-0 bg-black overflow-hidden">
+      <!-- Layer 1: Full-viewport background live video (never pushes or resizes controls) -->
+      <video
+        id="cameraVideo"
+        autoplay
+        playsinline
+        muted
+        style="position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; pointer-events: none;"
+      ></video>
+
+      <!-- Camera fallback shown behind controls if getUserMedia is blocked/unavailable -->
+      <div id="cameraFallback" class="hidden" style="position: fixed; inset: 0; z-index: 2; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center; background: #020617; color: #ffffff;">
         <div class="w-16 h-16 rounded-2xl bg-slate-800 flex items-center justify-center mb-4">
           <svg class="w-8 h-8 text-slate-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
         </div>
-        <h3 class="text-lg font-bold">Camera unavailable or blocked</h3>
-        <p class="text-sm text-slate-400 mt-1 max-w-xs">Upload a photo of your page or notebook from your laptop or phone gallery.</p>
-        <label class="mt-5 inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm cursor-pointer transition">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
-          Upload Photo
-          <input id="fileInputFallback" type="file" accept="image/*" capture="environment" class="hidden" />
-        </label>
+        <h3 class="text-lg font-bold">Live camera unavailable</h3>
+        <p class="text-sm text-slate-400 mt-1 max-w-xs">Use the <strong>Phone Camera</strong> or <strong>Upload</strong> button below to scan a page.</p>
       </div>
 
-      <!-- Subtle guide overlay -->
-      <div class="pointer-events-none absolute inset-0 flex items-center justify-center p-8">
-        <div class="w-full max-w-md aspect-[3/4] sm:aspect-[4/3] border-2 border-dashed border-white/40 rounded-2xl"></div>
+      <!-- Layer 2: Subtle semi-transparent corner-guide overlay (no thick white border) -->
+      <div style="position: fixed; inset: 0; z-index: 10; pointer-events: none; display: flex; align-items: center; justify-content: center; padding: 76px 28px 132px;">
+        <div class="relative w-full max-w-md h-full max-h-[65vh]">
+          <div class="absolute top-0 left-0 w-9 h-9 border-t-2 border-l-2 border-white/70 rounded-tl-xl"></div>
+          <div class="absolute top-0 right-0 w-9 h-9 border-t-2 border-r-2 border-white/70 rounded-tr-xl"></div>
+          <div class="absolute bottom-0 left-0 w-9 h-9 border-b-2 border-l-2 border-white/70 rounded-bl-xl"></div>
+          <div class="absolute bottom-0 right-0 w-9 h-9 border-b-2 border-r-2 border-white/70 rounded-br-xl"></div>
+        </div>
       </div>
 
-      <!-- Camera Controls -->
-      <div class="relative z-10 w-full bg-gradient-to-t from-black/90 via-black/60 to-transparent p-6 flex items-center justify-center gap-8">
-        <label class="flex flex-col items-center gap-1 text-white/90 hover:text-white cursor-pointer">
-          <span class="w-12 h-12 rounded-full bg-white/15 backdrop-blur flex items-center justify-center border border-white/20">
+      <!-- Layer 3: Fixed TOP bar (Back/Close + Switch Front/Back Camera) -->
+      <div style="position: fixed; top: 0; left: 0; right: 0; z-index: 9999; padding: calc(12px + env(safe-area-inset-top)) 16px 12px; background: linear-gradient(to bottom, rgba(0,0,0,0.8), transparent); display: flex !important; align-items: center; justify-content: space-between;">
+        <button id="btnCloseCameraTop" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-black/55 hover:bg-black/75 border border-white/20 text-white text-sm font-semibold backdrop-blur transition active:scale-95">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          Back
+        </button>
+        <span class="px-3 py-1 rounded-full bg-black/50 text-white/90 text-xs font-semibold backdrop-blur border border-white/15">1. Scan Page</span>
+        <button id="btnSwitchCamera" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-black/55 hover:bg-black/75 border border-white/20 text-white text-sm font-semibold backdrop-blur transition active:scale-95" title="Switch Front/Back Camera">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M20 20v-5h-5M5.07 15A8 8 0 0019.93 9M18.93 9A8 8 0 004.07 15"/></svg>
+          <span class="hidden sm:inline">Flip</span>
+        </button>
+      </div>
+
+      <!-- Layer 4: Fixed BOTTOM action bar (always visible at z-index: 9999) -->
+      <div id="cameraBottomBar" style="position: fixed; bottom: 0; left: 0; right: 0; z-index: 9999; padding: 16px 20px calc(20px + env(safe-area-inset-bottom)); background: linear-gradient(to top, rgba(0,0,0,0.85), transparent); display: flex !important; align-items: center; justify-content: space-around; gap: 12px;">
+        <!-- Upload button (gallery / file picker) -->
+        <label class="flex flex-col items-center gap-1 text-white cursor-pointer select-none active:scale-95 transition">
+          <span class="w-12 h-12 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur flex items-center justify-center border border-white/25 shadow-lg">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
           </span>
-          <span class="text-[11px] font-medium">Upload</span>
-          <input id="fileInputMain" type="file" accept="image/*" capture="environment" class="hidden" />
+          <span class="text-[11px] font-semibold tracking-wide">Upload</span>
+          <input id="fileInputMain" type="file" accept="image/*" class="hidden" />
         </label>
 
-        <button id="btnCaptureShutter" class="w-18 h-18 p-1.5 rounded-full border-4 border-white shadow-lg active:scale-90 transition" style="width:74px;height:74px;">
-          <span class="block w-full h-full rounded-full bg-white"></span>
+        <!-- Large center white circular CAPTURE shutter button -->
+        <button id="btnCaptureShutter" type="button" class="flex flex-col items-center gap-1.5 text-white active:scale-90 transition focus:outline-none">
+          <span class="flex items-center justify-center rounded-full border-4 border-white shadow-2xl p-1.5" style="width: 74px; height: 74px;">
+            <span class="block w-full h-full rounded-full bg-white"></span>
+          </span>
+          <span class="text-[11px] font-extrabold tracking-widest uppercase">CAPTURE</span>
         </button>
 
-        <button id="btnRetakePlaceholder" class="flex flex-col items-center gap-1 text-white/50 pointer-events-none opacity-0">
-          <span class="w-12 h-12 rounded-full"></span>
-          <span class="text-[11px]">Spacer</span>
-        </button>
+        <!-- Phone Camera fallback button (native camera capture) -->
+        <label class="flex flex-col items-center gap-1 text-white cursor-pointer select-none active:scale-95 transition">
+          <span class="w-12 h-12 rounded-full bg-brand-600/85 hover:bg-brand-600 backdrop-blur flex items-center justify-center border border-white/25 shadow-lg">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><circle cx="12" cy="13" r="3"/></svg>
+          </span>
+          <span class="text-[11px] font-semibold tracking-wide text-center leading-tight">Phone Cam</span>
+          <input id="fileInputFallback" type="file" accept="image/*" capture="environment" class="hidden" />
+        </label>
       </div>
     </div>
 
@@ -560,6 +590,7 @@
       newSubjColor: SUBJECT_COLORS[0].id,
       // Scanner state
       stream: null,
+      facingMode: 'environment',
       sourceImage: null, // HTMLImageElement or Canvas
       corners: [],       // 4 points in normalized [0..1] image coords: TL, TR, BR, BL
       activeCornerIdx: -1,
@@ -957,11 +988,13 @@
     // 5. SCANNER STUDIO: CAMERA, 4-DOT CROPPER, HOMOGRAPHY & PDF FILTERS
     // =========================================================================
     function setScannerStep(step) {
+      document.getElementById('scannerStudioTopBar').classList.toggle('hidden', step === 1);
       document.getElementById('scanStep1').classList.toggle('hidden', step !== 1);
       document.getElementById('scanStep2').classList.toggle('hidden', step !== 2);
       document.getElementById('scanStep3').classList.toggle('hidden', step !== 3);
       [1, 2, 3].forEach(i => {
         const el = document.getElementById(`stepDot${i}`);
+        if (!el) return;
         el.className = i === step
           ? 'px-2.5 py-1 rounded-full bg-brand-600 text-white'
           : 'px-2.5 py-1 rounded-full bg-slate-800 text-slate-400';
@@ -992,18 +1025,21 @@
       stopCamera();
       const video = document.getElementById('cameraVideo');
       const fallback = document.getElementById('cameraFallback');
+      fallback.style.display = 'none';
       fallback.classList.add('hidden');
-      video.classList.remove('hidden');
+      video.style.display = 'block';
       try {
         const stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } },
+          video: { facingMode: { ideal: state.facingMode }, width: { ideal: 1920 }, height: { ideal: 1080 } },
           audio: false
         });
         state.stream = stream;
         video.srcObject = stream;
+        await video.play().catch(() => {});
       } catch (err) {
-        video.classList.add('hidden');
+        video.style.display = 'none';
         fallback.classList.remove('hidden');
+        fallback.style.display = 'flex';
       }
     }
 
@@ -1028,7 +1064,10 @@
 
     document.getElementById('btnCaptureShutter').addEventListener('click', () => {
       const video = document.getElementById('cameraVideo');
-      if (!video.videoWidth) return;
+      if (!video.videoWidth || !video.videoHeight) {
+        showToast('Camera still starting — or tap Phone Cam / Upload', 'error');
+        return;
+      }
       const c = document.createElement('canvas');
       c.width = video.videoWidth;
       c.height = video.videoHeight;
@@ -1037,6 +1076,12 @@
       state.sourceImage = c;
       initCropper();
       setScannerStep(2);
+    });
+
+    document.getElementById('btnCloseCameraTop').addEventListener('click', closeScanner);
+    document.getElementById('btnSwitchCamera').addEventListener('click', () => {
+      state.facingMode = state.facingMode === 'environment' ? 'user' : 'environment';
+      startCamera();
     });
 
     document.getElementById('btnHeaderScan').addEventListener('click', openScanner);
