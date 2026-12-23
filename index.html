@@ -1,0 +1,1560 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PageSnap — PDF Scanner & 16:9 Flashcards</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#312e81',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    body { font-family: 'Inter', system-ui, sans-serif; overscroll-behavior-y: none; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    /* Smooth CSS rotation fallback for portrait devices */
+    .viewer-rotated {
+      position: fixed !important;
+      top: 50% !important;
+      left: 50% !important;
+      width: 100vh !important;
+      height: 100vw !important;
+      transform: translate(-50%, -50%) rotate(90deg) !important;
+      transform-origin: center center !important;
+    }
+    /* Custom subtle grid pattern for matte studio look */
+    .studio-bg {
+      background-image: radial-gradient(rgba(99,102,241,0.12) 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+    /* Custom range slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 999px;
+      background: #cbd5e1;
+      outline: none;
+    }
+    .dark input[type="range"] { background: #334155; }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #4f46e5;
+      border: 2px solid #fff;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="h-full bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 flex flex-col">
+
+  <!-- ==================== HEADER (Desktop & Mobile) ==================== -->
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Brand / Home button -->
+      <button id="btnGoHome" class="flex items-center gap-2.5 text-left group focus:outline-none">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 text-white flex items-center justify-center shadow-sm group-hover:scale-105 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 8V6a2 2 0 012-2h2M17 4h2a2 2 0 012 2v2M21 16v2a2 2 0 01-2 2h-2M7 20H5a2 2 0 01-2-2v-2" />
+            <rect x="7" y="7" width="10" height="10" rx="1.5" />
+          </svg>
+        </div>
+        <div>
+          <span class="font-extrabold text-lg tracking-tight leading-none block">PageSnap</span>
+          <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400 leading-none">PDF Scan & 16:9 Cards</span>
+        </div>
+      </button>
+
+      <!-- Desktop Actions -->
+      <div class="flex items-center gap-2">
+        <button id="btnToggleTheme" title="Toggle Dark Mode" class="p-2.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <svg id="iconSun" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path stroke-linecap="round" d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+          <svg id="iconMoon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+        </button>
+        <button id="btnHeaderScan" class="hidden sm:inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm shadow-sm transition active:scale-95">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><circle cx="12" cy="13" r="3"/></svg>
+          Scan Page
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 pt-5 pb-24 sm:pb-12">
+
+    <!-- Breadcrumb Navigation -->
+    <nav id="breadcrumbs" class="flex items-center gap-1.5 text-sm text-slate-500 dark:text-slate-400 mb-5 flex-wrap"></nav>
+
+    <!-- VIEW 1: HOME (SUBJECTS) -->
+    <section id="viewSubjects" class="space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Your Subjects</h1>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Organize scanned notes into Topics and 16:9 Flashcards.</p>
+        </div>
+        <button id="btnOpenAddSubject" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-brand-400 dark:hover:border-brand-500 font-semibold text-sm shadow-sm transition active:scale-95">
+          <svg class="w-4 h-4 text-brand-600 dark:text-brand-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>
+          New Subject
+        </button>
+      </div>
+
+      <!-- Storage indicator -->
+      <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl px-4 py-2.5">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span id="statsSummary">0 Subjects • 0 Topics • 0 Flashcards</span>
+        </div>
+        <span id="storageUsage" class="font-medium">Local storage ready</span>
+      </div>
+
+      <div id="subjectsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- VIEW 2: SUBJECT DETAIL (TOPICS) -->
+    <section id="viewTopics" class="hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div id="topicViewSubjectIcon" class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shadow-sm"></div>
+          <div>
+            <h1 id="topicViewSubjectTitle" class="text-2xl sm:text-3xl font-extrabold tracking-tight"></h1>
+            <p id="topicViewSubjectMeta" class="text-sm text-slate-500 dark:text-slate-400"></p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btnOpenAddTopic" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-brand-400 font-semibold text-sm shadow-sm transition active:scale-95">
+            <svg class="w-4 h-4 text-brand-600 dark:text-brand-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>
+            New Topic
+          </button>
+          <button id="btnDeleteCurrentSubject" title="Delete Subject" class="p-2.5 rounded-xl text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 border border-transparent hover:border-rose-200 dark:hover:border-rose-900 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="topicsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- VIEW 3: TOPIC DETAIL (16:9 FLASHCARDS) -->
+    <section id="viewCards" class="hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h1 id="cardViewTopicTitle" class="text-2xl sm:text-3xl font-extrabold tracking-tight"></h1>
+          <p id="cardViewTopicMeta" class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Tap any card to open auto-landscape fullscreen viewer.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btnQuickCaptureInTopic" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm shadow-sm transition active:scale-95">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><circle cx="12" cy="13" r="3"/></svg>
+            + Capture Card
+          </button>
+          <button id="btnDeleteCurrentTopic" title="Delete Topic" class="p-2.5 rounded-xl text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 border border-transparent hover:border-rose-200 dark:hover:border-rose-900 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="cardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MOBILE BOTTOM NAV ==================== -->
+  <nav class="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-slate-200 dark:border-slate-800 px-4 py-2 flex items-center justify-around">
+    <button id="mobNavHome" class="flex flex-col items-center gap-0.5 text-brand-600 dark:text-brand-400 p-2 rounded-xl">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l9-9 9 9M5 10v10a1 1 0 001 1h3m10-11v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+      <span class="text-[11px] font-semibold">Home</span>
+    </button>
+    <button id="mobNavScan" class="flex items-center gap-2 -mt-6 px-5 py-3.5 rounded-full bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-lg shadow-brand-600/30 active:scale-95 transition">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><circle cx="12" cy="13" r="3"/></svg>
+      Scan
+    </button>
+    <button id="mobNavAdd" class="flex flex-col items-center gap-0.5 text-slate-600 dark:text-slate-300 p-2 rounded-xl">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>
+      <span class="text-[11px] font-semibold">New</span>
+    </button>
+  </nav>
+
+  <!-- ==================== SCANNER STUDIO MODAL ==================== -->
+  <div id="scannerModal" class="hidden fixed inset-0 z-50 bg-slate-950 flex flex-col">
+    <!-- Top bar -->
+    <div class="h-14 px-4 flex items-center justify-between bg-slate-900 border-b border-slate-800 text-white shrink-0">
+      <button id="btnCloseScanner" class="flex items-center gap-1.5 text-sm font-medium text-slate-300 hover:text-white p-2 -ml-2 rounded-lg">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        Cancel
+      </button>
+      <div class="flex items-center gap-1.5 text-xs font-semibold">
+        <span id="stepDot1" class="px-2.5 py-1 rounded-full bg-brand-600 text-white">1. Capture</span>
+        <span class="text-slate-600">›</span>
+        <span id="stepDot2" class="px-2.5 py-1 rounded-full bg-slate-800 text-slate-400">2. Crop</span>
+        <span class="text-slate-600">›</span>
+        <span id="stepDot3" class="px-2.5 py-1 rounded-full bg-slate-800 text-slate-400">3. PDF Card</span>
+      </div>
+      <div class="w-16"></div>
+    </div>
+
+    <!-- STEP 1: CAMERA / UPLOAD -->
+    <div id="scanStep1" class="flex-1 flex flex-col items-center justify-between relative overflow-hidden bg-black">
+      <video id="cameraVideo" autoplay playsinline muted class="w-full h-full object-contain"></video>
+      <!-- Camera placeholder if permission denied / unavailable -->
+      <div id="cameraFallback" class="hidden absolute inset-0 flex flex-col items-center justify-center p-6 text-center text-white bg-slate-950">
+        <div class="w-16 h-16 rounded-2xl bg-slate-800 flex items-center justify-center mb-4">
+          <svg class="w-8 h-8 text-slate-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+        </div>
+        <h3 class="text-lg font-bold">Camera unavailable or blocked</h3>
+        <p class="text-sm text-slate-400 mt-1 max-w-xs">Upload a photo of your page or notebook from your laptop or phone gallery.</p>
+        <label class="mt-5 inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm cursor-pointer transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+          Upload Photo
+          <input id="fileInputFallback" type="file" accept="image/*" capture="environment" class="hidden" />
+        </label>
+      </div>
+
+      <!-- Subtle guide overlay -->
+      <div class="pointer-events-none absolute inset-0 flex items-center justify-center p-8">
+        <div class="w-full max-w-md aspect-[3/4] sm:aspect-[4/3] border-2 border-dashed border-white/40 rounded-2xl"></div>
+      </div>
+
+      <!-- Camera Controls -->
+      <div class="relative z-10 w-full bg-gradient-to-t from-black/90 via-black/60 to-transparent p-6 flex items-center justify-center gap-8">
+        <label class="flex flex-col items-center gap-1 text-white/90 hover:text-white cursor-pointer">
+          <span class="w-12 h-12 rounded-full bg-white/15 backdrop-blur flex items-center justify-center border border-white/20">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          </span>
+          <span class="text-[11px] font-medium">Upload</span>
+          <input id="fileInputMain" type="file" accept="image/*" capture="environment" class="hidden" />
+        </label>
+
+        <button id="btnCaptureShutter" class="w-18 h-18 p-1.5 rounded-full border-4 border-white shadow-lg active:scale-90 transition" style="width:74px;height:74px;">
+          <span class="block w-full h-full rounded-full bg-white"></span>
+        </button>
+
+        <button id="btnRetakePlaceholder" class="flex flex-col items-center gap-1 text-white/50 pointer-events-none opacity-0">
+          <span class="w-12 h-12 rounded-full"></span>
+          <span class="text-[11px]">Spacer</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- STEP 2: 4-DOT INTERACTIVE PERSPECTIVE CROPPER -->
+    <div id="scanStep2" class="hidden flex-1 flex flex-col overflow-hidden bg-slate-950">
+      <div class="px-4 py-2 bg-slate-900/80 text-center text-xs text-slate-300 border-b border-slate-800 shrink-0">
+        Drag the <span class="text-brand-400 font-semibold">4 corner dots</span> to frame the exact page area you want to scan.
+      </div>
+      <div id="cropContainer" class="flex-1 relative overflow-hidden flex items-center justify-center touch-none select-none p-3 sm:p-6 studio-bg">
+        <canvas id="cropCanvas" class="max-w-full max-h-full rounded-lg shadow-2xl touch-none"></canvas>
+        <!-- Loupe indicator shown during touch/mouse drag -->
+        <canvas id="loupeCanvas" width="110" height="110" class="hidden fixed pointer-events-none rounded-full border-2 border-brand-400 shadow-2xl z-50"></canvas>
+      </div>
+      <div class="p-4 bg-slate-900 border-t border-slate-800 flex items-center justify-between gap-3 shrink-0">
+        <div class="flex items-center gap-2">
+          <button id="btnRetakePhoto" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium transition">Retake</button>
+          <button id="btnResetCorners" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium transition">Full Image</button>
+        </div>
+        <button id="btnProcessPerspective" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold shadow-lg active:scale-95 transition">
+          Next: Convert to PDF
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- STEP 3: PDF-LIKE ENHANCE, 16:9 FRAME & SAVE -->
+    <div id="scanStep3" class="hidden flex-1 flex flex-col lg:flex-row overflow-y-auto bg-slate-950">
+      <!-- Live 16:9 Flashcard Preview -->
+      <div class="flex-1 flex flex-col items-center justify-center p-4 sm:p-8 studio-bg min-h-[260px]">
+        <div class="w-full max-w-2xl">
+          <div class="flex items-center justify-between text-xs text-slate-400 mb-2">
+            <span>16:9 Flashcard Preview</span>
+            <span id="processingIndicator" class="hidden text-brand-400 font-semibold animate-pulse">Processing…</span>
+          </div>
+          <div class="w-full aspect-video rounded-2xl overflow-hidden shadow-2xl ring-1 ring-white/15 bg-white">
+            <canvas id="preview16x9Canvas" class="w-full h-full object-contain"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Controls Panel -->
+      <div class="w-full lg:w-96 bg-slate-900 border-t lg:border-t-0 lg:border-l border-slate-800 p-5 space-y-5 text-white shrink-0">
+        <!-- PDF Filter Mode -->
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">PDF-Like Filter</label>
+          <div class="grid grid-cols-3 gap-2">
+            <button data-filter="bw" class="filter-btn px-2 py-2.5 rounded-xl text-xs font-bold border border-brand-500 bg-brand-600/20 text-brand-200 transition">B&amp;W PDF</button>
+            <button data-filter="color" class="filter-btn px-2 py-2.5 rounded-xl text-xs font-bold border border-slate-700 bg-slate-800 text-slate-300 transition">Enhanced</button>
+            <button data-filter="original" class="filter-btn px-2 py-2.5 rounded-xl text-xs font-bold border border-slate-700 bg-slate-800 text-slate-300 transition">Original</button>
+          </div>
+        </div>
+
+        <!-- Sliders -->
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <div class="flex justify-between text-xs text-slate-400 mb-1.5">
+              <span>Brightness</span><span id="valBrightness">10</span>
+            </div>
+            <input id="sliderBrightness" type="range" min="-60" max="80" value="10" class="w-full" />
+          </div>
+          <div>
+            <div class="flex justify-between text-xs text-slate-400 mb-1.5">
+              <span>Contrast</span><span id="valContrast">35</span>
+            </div>
+            <input id="sliderContrast" type="range" min="-40" max="100" value="35" class="w-full" />
+          </div>
+        </div>
+
+        <!-- 16:9 Fit / Fill -->
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">16:9 Frame Style</label>
+          <div class="grid grid-cols-3 gap-2">
+            <button data-fit="fit-white" class="fit-btn px-2 py-2 rounded-xl text-xs font-semibold border border-brand-500 bg-brand-600/20 text-brand-200 transition">Fit (White)</button>
+            <button data-fit="fit-dark" class="fit-btn px-2 py-2 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800 text-slate-300 transition">Fit (Dark)</button>
+            <button data-fit="fill" class="fit-btn px-2 py-2 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800 text-slate-300 transition">Fill Edge</button>
+          </div>
+        </div>
+
+        <!-- Card Metadata -->
+        <div class="space-y-3 pt-2 border-t border-slate-800">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Card Title / Question (optional)</label>
+            <input id="inputCardTitle" type="text" placeholder="e.g., Mitochondria Diagram" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand-500" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Subject</label>
+              <select id="selectSaveSubject" class="w-full px-3 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white focus:outline-none focus:border-brand-500"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Topic</label>
+              <select id="selectSaveTopic" class="w-full px-3 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white focus:outline-none focus:border-brand-500"></select>
+            </div>
+          </div>
+
+          <button id="btnInlineCreateDest" type="button" class="text-xs font-semibold text-brand-400 hover:text-brand-300 flex items-center gap-1">
+            + Create new Subject or Topic
+          </button>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex items-center gap-2 pt-2">
+          <button id="btnBackToCrop" class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-semibold transition">Back</button>
+          <button id="btnSaveFlashcard" class="flex-1 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold shadow-lg active:scale-95 transition">Save 16:9 Flashcard</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== AUTO-LANDSCAPE FULLSCREEN VIEWER ==================== -->
+  <div id="viewerModal" class="hidden fixed inset-0 z-50 bg-black text-white flex flex-col">
+    <div id="viewerInner" class="w-full h-full flex flex-col relative bg-black">
+      <!-- Top overlay controls -->
+      <div class="absolute top-0 inset-x-0 z-20 p-3 sm:p-4 flex items-center justify-between bg-gradient-to-b from-black/80 to-transparent">
+        <div class="flex items-center gap-3 min-w-0">
+          <button id="btnCloseViewer" class="p-2 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur transition" title="Exit Viewer">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+          <div class="min-w-0">
+            <h3 id="viewerTitle" class="font-bold text-sm sm:text-base truncate"></h3>
+            <p id="viewerCounter" class="text-xs text-slate-300">1 / 1</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btnViewerRotate" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur text-xs font-semibold transition" title="Rotate Landscape">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M20 20v-5h-5M5.07 15A8 8 0 0019.93 9M18.93 9A8 8 0 004.07 15"/></svg>
+            <span class="hidden sm:inline">Rotate</span>
+          </button>
+          <button id="btnViewerZoom" class="p-2 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur transition" title="Toggle Zoom">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M21 21l-4.35-4.35M11 8v6M8 11h6"/></svg>
+          </button>
+          <button id="btnViewerDelete" class="p-2 rounded-xl bg-rose-600/80 hover:bg-rose-600 backdrop-blur transition" title="Delete Card">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Image stage -->
+      <div id="viewerStage" class="flex-1 flex items-center justify-center overflow-auto p-2 sm:p-4 select-none">
+        <img id="viewerImg" src="" alt="Flashcard" class="max-w-full max-h-full aspect-video object-contain rounded-lg shadow-2xl transition-transform duration-200" />
+      </div>
+
+      <!-- Prev / Next Arrows -->
+      <button id="btnViewerPrev" class="absolute left-3 top-1/2 -translate-y-1/2 z-20 p-3 rounded-full bg-white/15 hover:bg-white/30 backdrop-blur transition">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+      </button>
+      <button id="btnViewerNext" class="absolute right-3 top-1/2 -translate-y-1/2 z-20 p-3 rounded-full bg-white/15 hover:bg-white/30 backdrop-blur transition">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ADD SUBJECT ==================== -->
+  <div id="modalAddSubject" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <form id="formAddSubject" class="w-full max-w-md bg-white dark:bg-slate-900 rounded-2xl p-6 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-bold">Create New Subject</h2>
+        <button type="button" data-close="modalAddSubject" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Subject Name</label>
+        <input id="inputSubjectName" type="text" required placeholder="e.g., Physics, History, Chemistry" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:border-brand-500" />
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Icon</label>
+        <div id="subjectIconPicker" class="flex flex-wrap gap-2"></div>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Color Theme</label>
+        <div id="subjectColorPicker" class="flex flex-wrap gap-2"></div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" data-close="modalAddSubject" class="px-4 py-2 rounded-xl text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">Cancel</button>
+        <button type="submit" class="px-5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold shadow-sm">Create Subject</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- ==================== MODAL: ADD TOPIC ==================== -->
+  <div id="modalAddTopic" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <form id="formAddTopic" class="w-full max-w-md bg-white dark:bg-slate-900 rounded-2xl p-6 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-bold">Create New Topic</h2>
+        <button type="button" data-close="modalAddTopic" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Topic Name</label>
+        <input id="inputTopicName" type="text" required placeholder="e.g., Cell Division, Optics, World War II" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:border-brand-500" />
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" data-close="modalAddTopic" class="px-4 py-2 rounded-xl text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">Cancel</button>
+        <button type="submit" class="px-5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold shadow-sm">Create Topic</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- ==================== MODAL: INLINE CONFIRM ==================== -->
+  <div id="modalConfirm" class="hidden fixed inset-0 z-[60] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-white dark:bg-slate-900 rounded-2xl p-6 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4">
+      <h3 id="confirmTitle" class="text-lg font-bold">Are you sure?</h3>
+      <p id="confirmMessage" class="text-sm text-slate-500 dark:text-slate-400"></p>
+      <div class="flex justify-end gap-2">
+        <button id="btnConfirmCancel" class="px-4 py-2 rounded-xl text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">Cancel</button>
+        <button id="btnConfirmOk" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST CONTAINER ==================== -->
+  <div id="toastContainer" class="fixed bottom-20 sm:bottom-6 right-4 z-[70] flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // 1. CONSTANTS, THEME & SAMPLE DATA
+    // =========================================================================
+    const STORAGE_KEY = 'pagesnap_data_v1';
+    const THEME_KEY = 'pagesnap_theme';
+
+    const SUBJECT_ICONS = ['🧬', '⚛️', '🧪', '📐', '📚', '🌍', '💻', '🎨', '🧠', '⚖️'];
+    const SUBJECT_COLORS = [
+      { id: 'indigo', bg: 'bg-indigo-100 dark:bg-indigo-950/60', text: 'text-indigo-700 dark:text-indigo-300', dot: 'bg-indigo-500' },
+      { id: 'emerald', bg: 'bg-emerald-100 dark:bg-emerald-950/60', text: 'text-emerald-700 dark:text-emerald-300', dot: 'bg-emerald-500' },
+      { id: 'amber', bg: 'bg-amber-100 dark:bg-amber-950/60', text: 'text-amber-700 dark:text-amber-300', dot: 'bg-amber-500' },
+      { id: 'rose', bg: 'bg-rose-100 dark:bg-rose-950/60', text: 'text-rose-700 dark:text-rose-300', dot: 'bg-rose-500' },
+      { id: 'sky', bg: 'bg-sky-100 dark:bg-sky-950/60', text: 'text-sky-700 dark:text-sky-300', dot: 'bg-sky-500' },
+      { id: 'violet', bg: 'bg-violet-100 dark:bg-violet-950/60', text: 'text-violet-700 dark:text-violet-300', dot: 'bg-violet-500' },
+    ];
+
+    function createSampleCardDataUrl() {
+      const c = document.createElement('canvas');
+      c.width = 960; c.height = 540;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, c.width, c.height);
+      // Subtle ruled lines like a crisp PDF notebook page
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1.5;
+      for (let y = 110; y < 500; y += 44) {
+        ctx.beginPath(); ctx.moveTo(60, y); ctx.lineTo(900, y); ctx.stroke();
+      }
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 34px Inter, sans-serif';
+      ctx.fillText('Eukaryotic Cell Structure', 60, 78);
+      ctx.fillStyle = '#4f46e5';
+      ctx.font = 'bold 20px Inter, sans-serif';
+      ctx.fillText('Sample PDF-Enhanced Flashcard (16:9)', 60, 146);
+
+      ctx.fillStyle = '#1e293b';
+      ctx.font = '22px Inter, sans-serif';
+      const lines = [
+        '• Nucleus: Stores DNA and coordinates cell division & growth.',
+        '• Mitochondria: Powerhouse of the cell — produces ATP energy.',
+        '• Ribosomes: Synthesize proteins from amino acids.',
+        '• Endoplasmic Reticulum: Rough (proteins) & Smooth (lipids).',
+        '• Golgi Apparatus: Packages and ships cellular proteins.',
+        '• Tap this card anytime to open Auto-Landscape fullscreen!'
+      ];
+      lines.forEach((line, i) => ctx.fillText(line, 60, 206 + i * 44));
+      return c.toDataURL('image/jpeg', 0.85);
+    }
+
+    function getDefaultData() {
+      return {
+        subjects: [
+          {
+            id: 'subj-bio-sample',
+            name: 'Biology',
+            icon: '🧬',
+            color: 'emerald',
+            topics: [
+              {
+                id: 'topic-cell-sample',
+                name: 'Cell Structure',
+                cards: [
+                  {
+                    id: 'card-sample-1',
+                    title: 'Eukaryotic Cell Organelles',
+                    imageDataUrl: createSampleCardDataUrl(),
+                    createdAt: Date.now()
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      };
+    }
+
+    // Application State
+    let state = {
+      data: { subjects: [] },
+      currentSubjectId: null,
+      currentTopicId: null,
+      viewerCards: [],
+      viewerIndex: 0,
+      viewerZoomed: false,
+      viewerRotated: false,
+      newSubjIcon: SUBJECT_ICONS[0],
+      newSubjColor: SUBJECT_COLORS[0].id,
+      // Scanner state
+      stream: null,
+      sourceImage: null, // HTMLImageElement or Canvas
+      corners: [],       // 4 points in normalized [0..1] image coords: TL, TR, BR, BL
+      activeCornerIdx: -1,
+      warpedCanvas: null,
+      filterMode: 'bw',
+      fitMode: 'fit-white',
+      brightness: 10,
+      contrast: 35,
+      pendingInlineTopic: false
+    };
+
+    // =========================================================================
+    // 2. PERSISTENCE & HELPERS
+    // =========================================================================
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.subjects)) {
+            state.data = parsed;
+            return;
+          }
+        }
+      } catch (e) {
+        console.warn('Failed to parse localStorage', e);
+      }
+      state.data = getDefaultData();
+      saveData();
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
+        updateStorageIndicator();
+        return true;
+      } catch (e) {
+        showToast('Storage full! Try deleting old cards.', 'error');
+        return false;
+      }
+    }
+
+    function updateStorageIndicator() {
+      const el = document.getElementById('storageUsage');
+      if (!el) return;
+      try {
+        const bytes = new Blob([localStorage.getItem(STORAGE_KEY) || '']).size;
+        const mb = (bytes / (1024 * 1024)).toFixed(2);
+        el.textContent = `${mb} MB used in browser`;
+      } catch {
+        el.textContent = 'Local storage active';
+      }
+    }
+
+    function uid(prefix = 'id') {
+      return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    }
+
+    function getColorStyle(colorId) {
+      return SUBJECT_COLORS.find(c => c.id === colorId) || SUBJECT_COLORS[0];
+    }
+
+    function getCurrentSubject() {
+      return state.data.subjects.find(s => s.id === state.currentSubjectId) || null;
+    }
+
+    function getCurrentTopic() {
+      const s = getCurrentSubject();
+      if (!s) return null;
+      return s.topics.find(t => t.id === state.currentTopicId) || null;
+    }
+
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const div = document.createElement('div');
+      const colors = type === 'error'
+        ? 'bg-rose-600 text-white'
+        : 'bg-slate-900 dark:bg-white text-white dark:text-slate-900';
+      div.className = `pointer-events-auto px-4 py-2.5 rounded-xl text-sm font-semibold shadow-xl ${colors} transition-all duration-300 translate-y-2 opacity-0`;
+      div.textContent = msg;
+      container.appendChild(div);
+      requestAnimationFrame(() => div.classList.remove('translate-y-2', 'opacity-0'));
+      setTimeout(() => {
+        div.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => div.remove(), 300);
+      }, 2600);
+    }
+
+    let confirmResolver = null;
+    function showConfirm(title, message) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      document.getElementById('modalConfirm').classList.remove('hidden');
+      return new Promise(resolve => { confirmResolver = resolve; });
+    }
+    document.getElementById('btnConfirmCancel').addEventListener('click', () => {
+      document.getElementById('modalConfirm').classList.add('hidden');
+      if (confirmResolver) confirmResolver(false);
+    });
+    document.getElementById('btnConfirmOk').addEventListener('click', () => {
+      document.getElementById('modalConfirm').classList.add('hidden');
+      if (confirmResolver) confirmResolver(true);
+    });
+
+    // =========================================================================
+    // 3. RENDERING VIEWS (Subjects -> Topics -> Flashcards)
+    // =========================================================================
+    function renderBreadcrumbs() {
+      const bc = document.getElementById('breadcrumbs');
+      const s = getCurrentSubject();
+      const t = getCurrentTopic();
+      let html = `<button data-nav="home" class="hover:text-brand-600 dark:hover:text-brand-400 font-medium transition">Home</button>`;
+      if (s) {
+        html += `<span>›</span><button data-nav="subject" class="hover:text-brand-600 dark:hover:text-brand-400 font-medium transition ${!t ? 'text-slate-900 dark:text-white font-semibold' : ''}">${escapeHtml(s.name)}</button>`;
+      }
+      if (t) {
+        html += `<span>›</span><span class="text-slate-900 dark:text-white font-semibold">${escapeHtml(t.name)}</span>`;
+      }
+      bc.innerHTML = html;
+      bc.querySelectorAll('[data-nav]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (btn.dataset.nav === 'home') {
+            state.currentSubjectId = null;
+            state.currentTopicId = null;
+          } else if (btn.dataset.nav === 'subject') {
+            state.currentTopicId = null;
+          }
+          renderApp();
+        });
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function renderApp() {
+      renderBreadcrumbs();
+      const vSubj = document.getElementById('viewSubjects');
+      const vTopic = document.getElementById('viewTopics');
+      const vCards = document.getElementById('viewCards');
+
+      vSubj.classList.add('hidden');
+      vTopic.classList.add('hidden');
+      vCards.classList.add('hidden');
+
+      if (!state.currentSubjectId) {
+        vSubj.classList.remove('hidden');
+        renderSubjects();
+      } else if (!state.currentTopicId) {
+        vTopic.classList.remove('hidden');
+        renderTopics();
+      } else {
+        vCards.classList.remove('hidden');
+        renderCards();
+      }
+    }
+
+    function renderSubjects() {
+      const grid = document.getElementById('subjectsGrid');
+      let totalTopics = 0, totalCards = 0;
+      state.data.subjects.forEach(s => {
+        totalTopics += s.topics.length;
+        s.topics.forEach(t => totalCards += t.cards.length);
+      });
+      document.getElementById('statsSummary').textContent =
+        `${state.data.subjects.length} Subject${state.data.subjects.length !== 1 ? 's' : ''} • ${totalTopics} Topic${totalTopics !== 1 ? 's' : ''} • ${totalCards} Flashcard${totalCards !== 1 ? 's' : ''}`;
+      updateStorageIndicator();
+
+      if (state.data.subjects.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white dark:bg-slate-900 border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-2xl p-10 text-center">
+            <div class="text-4xl mb-2">📚</div>
+            <h3 class="font-bold text-lg">No subjects yet</h3>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Create a subject or scan a page to get started.</p>
+          </div>`;
+        return;
+      }
+
+      grid.innerHTML = state.data.subjects.map(s => {
+        const c = getColorStyle(s.color);
+        const cardCount = s.topics.reduce((acc, t) => acc + t.cards.length, 0);
+        return `
+          <div data-open-subject="${s.id}" class="group cursor-pointer bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-brand-400 dark:hover:border-brand-500 rounded-2xl p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-4">
+            <div class="flex items-start justify-between">
+              <div class="w-12 h-12 rounded-2xl ${c.bg} flex items-center justify-center text-2xl">${s.icon}</div>
+              <span class="w-2.5 h-2.5 rounded-full ${c.dot} mt-1"></span>
+            </div>
+            <div>
+              <h3 class="font-bold text-lg group-hover:text-brand-600 dark:group-hover:text-brand-400 transition truncate">${escapeHtml(s.name)}</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${s.topics.length} Topic${s.topics.length !== 1 ? 's' : ''} • ${cardCount} Flashcard${cardCount !== 1 ? 's' : ''}</p>
+            </div>
+          </div>`;
+      }).join('');
+
+      grid.querySelectorAll('[data-open-subject]').forEach(el => {
+        el.addEventListener('click', () => {
+          state.currentSubjectId = el.dataset.openSubject;
+          state.currentTopicId = null;
+          renderApp();
+        });
+      });
+    }
+
+    function renderTopics() {
+      const s = getCurrentSubject();
+      if (!s) { state.currentSubjectId = null; return renderApp(); }
+      const c = getColorStyle(s.color);
+      const iconEl = document.getElementById('topicViewSubjectIcon');
+      iconEl.className = `w-12 h-12 rounded-2xl ${c.bg} flex items-center justify-center text-2xl shadow-sm`;
+      iconEl.textContent = s.icon;
+      document.getElementById('topicViewSubjectTitle').textContent = s.name;
+      const totalCards = s.topics.reduce((a, t) => a + t.cards.length, 0);
+      document.getElementById('topicViewSubjectMeta').textContent = `${s.topics.length} Topic${s.topics.length !== 1 ? 's' : ''} • ${totalCards} Flashcard${totalCards !== 1 ? 's' : ''}`;
+
+      const grid = document.getElementById('topicsGrid');
+      if (s.topics.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white dark:bg-slate-900 border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-2xl p-10 text-center">
+            <div class="text-4xl mb-2">🗂️</div>
+            <h3 class="font-bold text-lg">No topics in ${escapeHtml(s.name)}</h3>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Click "New Topic" to start organizing your flashcards.</p>
+          </div>`;
+        return;
+      }
+
+      grid.innerHTML = s.topics.map(t => `
+        <div data-open-topic="${t.id}" class="group cursor-pointer bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-brand-400 dark:hover:border-brand-500 rounded-2xl p-5 shadow-sm hover:shadow-md transition flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <h3 class="font-bold text-base group-hover:text-brand-600 dark:group-hover:text-brand-400 transition truncate">${escapeHtml(t.name)}</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${t.cards.length} 16:9 Card${t.cards.length !== 1 ? 's' : ''}</p>
+          </div>
+          <div class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 group-hover:bg-brand-50 dark:group-hover:bg-brand-950/60 flex items-center justify-center text-slate-500 group-hover:text-brand-600 transition shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </div>
+        </div>`).join('');
+
+      grid.querySelectorAll('[data-open-topic]').forEach(el => {
+        el.addEventListener('click', () => {
+          state.currentTopicId = el.dataset.openTopic;
+          renderApp();
+        });
+      });
+    }
+
+    function renderCards() {
+      const t = getCurrentTopic();
+      if (!t) { state.currentTopicId = null; return renderApp(); }
+      document.getElementById('cardViewTopicTitle').textContent = t.name;
+      document.getElementById('cardViewTopicMeta').textContent = `${t.cards.length} Flashcard${t.cards.length !== 1 ? 's' : ''} • Tap any card to open auto-landscape fullscreen viewer.`;
+
+      const grid = document.getElementById('cardsGrid');
+      if (t.cards.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white dark:bg-slate-900 border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-2xl p-10 text-center">
+            <div class="text-4xl mb-2">📸</div>
+            <h3 class="font-bold text-lg">No flashcards yet</h3>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Tap "+ Capture Card" to scan a page into a 16:9 PDF-like flashcard.</p>
+          </div>`;
+        return;
+      }
+
+      grid.innerHTML = t.cards.map((card, idx) => `
+        <div data-open-card="${idx}" class="group cursor-pointer bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-brand-500 rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition">
+          <div class="w-full aspect-video bg-slate-100 dark:bg-slate-800 overflow-hidden relative">
+            <img src="${card.imageDataUrl}" alt="${escapeHtml(card.title || 'Flashcard')}" class="w-full h-full object-cover group-hover:scale-[1.02] transition duration-300" />
+            <div class="absolute bottom-2 right-2 px-2 py-0.5 rounded-md bg-black/60 text-white text-[10px] font-semibold backdrop-blur">16:9</div>
+          </div>
+          <div class="px-3.5 py-2.5 flex items-center justify-between gap-2">
+            <span class="text-sm font-semibold truncate">${escapeHtml(card.title || 'Untitled Scan')}</span>
+            <span class="text-[11px] text-slate-400 shrink-0">#${idx + 1}</span>
+          </div>
+        </div>`).join('');
+
+      grid.querySelectorAll('[data-open-card]').forEach(el => {
+        el.addEventListener('click', () => openViewer(t.cards, Number(el.dataset.openCard)));
+      });
+    }
+
+    // =========================================================================
+    // 4. SUBJECT & TOPIC MODALS
+    // =========================================================================
+    function initPickers() {
+      const iconPicker = document.getElementById('subjectIconPicker');
+      iconPicker.innerHTML = SUBJECT_ICONS.map(ic =>
+        `<button type="button" data-icon="${ic}" class="w-10 h-10 rounded-xl text-xl flex items-center justify-center border ${ic === state.newSubjIcon ? 'border-brand-500 bg-brand-50 dark:bg-brand-950/60' : 'border-slate-200 dark:border-slate-700'} transition">${ic}</button>`
+      ).join('');
+      iconPicker.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+        state.newSubjIcon = b.dataset.icon;
+        initPickers();
+      }));
+
+      const colorPicker = document.getElementById('subjectColorPicker');
+      colorPicker.innerHTML = SUBJECT_COLORS.map(c =>
+        `<button type="button" data-color="${c.id}" class="w-8 h-8 rounded-full ${c.dot} ${c.id === state.newSubjColor ? 'ring-2 ring-offset-2 ring-brand-500 dark:ring-offset-slate-900' : ''} transition"></button>`
+      ).join('');
+      colorPicker.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+        state.newSubjColor = b.dataset.color;
+        initPickers();
+      }));
+    }
+
+    document.querySelectorAll('[data-close]').forEach(btn => {
+      btn.addEventListener('click', () => document.getElementById(btn.dataset.close).classList.add('hidden'));
+    });
+
+    document.getElementById('btnOpenAddSubject').addEventListener('click', () => {
+      initPickers();
+      document.getElementById('inputSubjectName').value = '';
+      document.getElementById('modalAddSubject').classList.remove('hidden');
+      setTimeout(() => document.getElementById('inputSubjectName').focus(), 50);
+    });
+
+    document.getElementById('formAddSubject').addEventListener('submit', e => {
+      e.preventDefault();
+      const name = document.getElementById('inputSubjectName').value.trim();
+      if (!name) return;
+      const newSubj = { id: uid('subj'), name, icon: state.newSubjIcon, color: state.newSubjColor, topics: [] };
+      state.data.subjects.push(newSubj);
+      saveData();
+      document.getElementById('modalAddSubject').classList.add('hidden');
+      showToast(`Subject "${name}" created`);
+      populateSaveDropdowns(newSubj.id);
+      renderApp();
+    });
+
+    document.getElementById('btnOpenAddTopic').addEventListener('click', () => {
+      document.getElementById('inputTopicName').value = '';
+      document.getElementById('modalAddTopic').classList.remove('hidden');
+      setTimeout(() => document.getElementById('inputTopicName').focus(), 50);
+    });
+
+    document.getElementById('formAddTopic').addEventListener('submit', e => {
+      e.preventDefault();
+      const s = getCurrentSubject();
+      const name = document.getElementById('inputTopicName').value.trim();
+      if (!s || !name) return;
+      const newTopic = { id: uid('topic'), name, cards: [] };
+      s.topics.push(newTopic);
+      saveData();
+      document.getElementById('modalAddTopic').classList.add('hidden');
+      showToast(`Topic "${name}" created`);
+      populateSaveDropdowns(s.id, newTopic.id);
+      renderApp();
+    });
+
+    document.getElementById('btnDeleteCurrentSubject').addEventListener('click', async () => {
+      const s = getCurrentSubject();
+      if (!s) return;
+      const ok = await showConfirm('Delete Subject?', `Delete "${s.name}" and all its topics and flashcards?`);
+      if (!ok) return;
+      state.data.subjects = state.data.subjects.filter(x => x.id !== s.id);
+      state.currentSubjectId = null;
+      state.currentTopicId = null;
+      saveData();
+      showToast('Subject deleted');
+      renderApp();
+    });
+
+    document.getElementById('btnDeleteCurrentTopic').addEventListener('click', async () => {
+      const s = getCurrentSubject();
+      const t = getCurrentTopic();
+      if (!s || !t) return;
+      const ok = await showConfirm('Delete Topic?', `Delete "${t.name}" and all its flashcards?`);
+      if (!ok) return;
+      s.topics = s.topics.filter(x => x.id !== t.id);
+      state.currentTopicId = null;
+      saveData();
+      showToast('Topic deleted');
+      renderApp();
+    });
+
+    // Navigation buttons
+    document.getElementById('btnGoHome').addEventListener('click', () => {
+      state.currentSubjectId = null; state.currentTopicId = null; renderApp();
+    });
+    document.getElementById('mobNavHome').addEventListener('click', () => {
+      state.currentSubjectId = null; state.currentTopicId = null; renderApp();
+    });
+    document.getElementById('mobNavAdd').addEventListener('click', () => {
+      if (state.currentSubjectId && !state.currentTopicId) {
+        document.getElementById('btnOpenAddTopic').click();
+      } else {
+        document.getElementById('btnOpenAddSubject').click();
+      }
+    });
+
+    // Dark Mode Toggle
+    document.getElementById('btnToggleTheme').addEventListener('click', () => {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+    });
+
+    // =========================================================================
+    // 5. SCANNER STUDIO: CAMERA, 4-DOT CROPPER, HOMOGRAPHY & PDF FILTERS
+    // =========================================================================
+    function setScannerStep(step) {
+      document.getElementById('scanStep1').classList.toggle('hidden', step !== 1);
+      document.getElementById('scanStep2').classList.toggle('hidden', step !== 2);
+      document.getElementById('scanStep3').classList.toggle('hidden', step !== 3);
+      [1, 2, 3].forEach(i => {
+        const el = document.getElementById(`stepDot${i}`);
+        el.className = i === step
+          ? 'px-2.5 py-1 rounded-full bg-brand-600 text-white'
+          : 'px-2.5 py-1 rounded-full bg-slate-800 text-slate-400';
+      });
+    }
+
+    async function openScanner() {
+      document.getElementById('scannerModal').classList.remove('hidden');
+      setScannerStep(1);
+      await startCamera();
+    }
+
+    function stopCamera() {
+      if (state.stream) {
+        state.stream.getTracks().forEach(t => t.stop());
+        state.stream = null;
+      }
+      const video = document.getElementById('cameraVideo');
+      video.srcObject = null;
+    }
+
+    function closeScanner() {
+      stopCamera();
+      document.getElementById('scannerModal').classList.add('hidden');
+    }
+
+    async function startCamera() {
+      stopCamera();
+      const video = document.getElementById('cameraVideo');
+      const fallback = document.getElementById('cameraFallback');
+      fallback.classList.add('hidden');
+      video.classList.remove('hidden');
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } },
+          audio: false
+        });
+        state.stream = stream;
+        video.srcObject = stream;
+      } catch (err) {
+        video.classList.add('hidden');
+        fallback.classList.remove('hidden');
+      }
+    }
+
+    function loadSourceFromFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        const img = new Image();
+        img.onload = () => {
+          stopCamera();
+          state.sourceImage = img;
+          initCropper();
+          setScannerStep(2);
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    document.getElementById('fileInputMain').addEventListener('change', e => loadSourceFromFile(e.target.files[0]));
+    document.getElementById('fileInputFallback').addEventListener('change', e => loadSourceFromFile(e.target.files[0]));
+
+    document.getElementById('btnCaptureShutter').addEventListener('click', () => {
+      const video = document.getElementById('cameraVideo');
+      if (!video.videoWidth) return;
+      const c = document.createElement('canvas');
+      c.width = video.videoWidth;
+      c.height = video.videoHeight;
+      c.getContext('2d').drawImage(video, 0, 0);
+      stopCamera();
+      state.sourceImage = c;
+      initCropper();
+      setScannerStep(2);
+    });
+
+    document.getElementById('btnHeaderScan').addEventListener('click', openScanner);
+    document.getElementById('mobNavScan').addEventListener('click', openScanner);
+    document.getElementById('btnQuickCaptureInTopic').addEventListener('click', openScanner);
+    document.getElementById('btnCloseScanner').addEventListener('click', closeScanner);
+    document.getElementById('btnRetakePhoto').addEventListener('click', () => { setScannerStep(1); startCamera(); });
+
+    // --- 4-Dot Perspective Cropper ---
+    const cropCanvas = document.getElementById('cropCanvas');
+    const cropCtx = cropCanvas.getContext('2d');
+    const loupeCanvas = document.getElementById('loupeCanvas');
+    const loupeCtx = loupeCanvas.getContext('2d');
+
+    function resetCorners() {
+      state.corners = [
+        { x: 0.08, y: 0.08 }, // TL
+        { x: 0.92, y: 0.08 }, // TR
+        { x: 0.92, y: 0.92 }, // BR
+        { x: 0.08, y: 0.92 }  // BL
+      ];
+      drawCropCanvas();
+    }
+
+    function initCropper() {
+      const src = state.sourceImage;
+      const srcW = src.width || src.videoWidth;
+      const srcH = src.height || src.videoHeight;
+      // Cap canvas working resolution for smooth mobile dragging
+      const maxDim = 1100;
+      const scale = Math.min(1, maxDim / Math.max(srcW, srcH));
+      cropCanvas.width = Math.round(srcW * scale);
+      cropCanvas.height = Math.round(srcH * scale);
+      resetCorners();
+    }
+
+    document.getElementById('btnResetCorners').addEventListener('click', () => {
+      state.corners = [{ x: 0.01, y: 0.01 }, { x: 0.99, y: 0.01 }, { x: 0.99, y: 0.99 }, { x: 0.01, y: 0.99 }];
+      drawCropCanvas();
+    });
+
+    function drawCropCanvas() {
+      const w = cropCanvas.width, h = cropCanvas.height;
+      cropCtx.clearRect(0, 0, w, h);
+      cropCtx.drawImage(state.sourceImage, 0, 0, w, h);
+
+      // Darken outside region
+      cropCtx.save();
+      cropCtx.fillStyle = 'rgba(15, 23, 42, 0.5)';
+      cropCtx.beginPath();
+      cropCtx.rect(0, 0, w, h);
+      const pts = state.corners.map(p => ({ x: p.x * w, y: p.y * h }));
+      cropCtx.moveTo(pts[0].x, pts[0].y);
+      pts.slice(1).forEach(p => cropCtx.lineTo(p.x, p.y));
+      cropCtx.closePath();
+      cropCtx.fill('evenodd');
+      cropCtx.restore();
+
+      // Bright polygon border
+      cropCtx.strokeStyle = '#818cf8';
+      cropCtx.lineWidth = Math.max(3, w * 0.004);
+      cropCtx.beginPath();
+      cropCtx.moveTo(pts[0].x, pts[0].y);
+      pts.slice(1).forEach(p => cropCtx.lineTo(p.x, p.y));
+      cropCtx.closePath();
+      cropCtx.stroke();
+
+      // 4 draggable corner dots
+      const r = Math.max(12, Math.min(20, w * 0.022));
+      pts.forEach((p, idx) => {
+        cropCtx.beginPath();
+        cropCtx.arc(p.x, p.y, r, 0, Math.PI * 2);
+        cropCtx.fillStyle = state.activeCornerIdx === idx ? '#6366f1' : '#ffffff';
+        cropCtx.fill();
+        cropCtx.lineWidth = 4;
+        cropCtx.strokeStyle = '#4f46e5';
+        cropCtx.stroke();
+      });
+    }
+
+    function getPointerPos(evt) {
+      const rect = cropCanvas.getBoundingClientRect();
+      const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+      const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+      return {
+        x: Math.max(0, Math.min(1, (clientX - rect.left) / rect.width)),
+        y: Math.max(0, Math.min(1, (clientY - rect.top) / rect.height)),
+        clientX, clientY
+      };
+    }
+
+    function updateLoupe(pos) {
+      loupeCanvas.classList.remove('hidden');
+      loupeCanvas.style.left = `${Math.max(10, Math.min(window.innerWidth - 120, pos.clientX - 55))}px`;
+      loupeCanvas.style.top = `${Math.max(10, pos.clientY - 135)}px`;
+      const sx = pos.x * state.sourceImage.width;
+      const sy = pos.y * state.sourceImage.height;
+      const size = Math.min(state.sourceImage.width, state.sourceImage.height) * 0.16;
+      loupeCtx.clearRect(0, 0, 110, 110);
+      loupeCtx.drawImage(state.sourceImage, sx - size / 2, sy - size / 2, size, size, 0, 0, 110, 110);
+      // Crosshair
+      loupeCtx.strokeStyle = '#6366f1';
+      loupeCtx.lineWidth = 2;
+      loupeCtx.beginPath();
+      loupeCtx.moveTo(55, 42); loupeCtx.lineTo(55, 68);
+      loupeCtx.moveTo(42, 55); loupeCtx.lineTo(68, 55);
+      loupeCtx.stroke();
+    }
+
+    function onDragStart(e) {
+      e.preventDefault();
+      const pos = getPointerPos(e);
+      let bestIdx = -1, bestDist = 0.09; // generous touch hit target
+      state.corners.forEach((c, i) => {
+        const d = Math.hypot(c.x - pos.x, c.y - pos.y);
+        if (d < bestDist) { bestDist = d; bestIdx = i; }
+      });
+      if (bestIdx !== -1) {
+        state.activeCornerIdx = bestIdx;
+        drawCropCanvas();
+        updateLoupe(pos);
+      }
+    }
+
+    function onDragMove(e) {
+      if (state.activeCornerIdx === -1) return;
+      e.preventDefault();
+      const pos = getPointerPos(e);
+      state.corners[state.activeCornerIdx] = { x: pos.x, y: pos.y };
+      drawCropCanvas();
+      updateLoupe(pos);
+    }
+
+    function onDragEnd() {
+      state.activeCornerIdx = -1;
+      loupeCanvas.classList.add('hidden');
+      drawCropCanvas();
+    }
+
+    cropCanvas.addEventListener('mousedown', onDragStart);
+    window.addEventListener('mousemove', onDragMove);
+    window.addEventListener('mouseup', onDragEnd);
+    cropCanvas.addEventListener('touchstart', onDragStart, { passive: false });
+    window.addEventListener('touchmove', onDragMove, { passive: false });
+    window.addEventListener('touchend', onDragEnd);
+
+    // --- Pure JS 4-Point Homography (Perspective Warp) ---
+    function solveLinearSystem(A, b) {
+      const n = b.length;
+      const M = A.map((row, i) => [...row, b[i]]);
+      for (let i = 0; i < n; i++) {
+        let maxRow = i;
+        for (let k = i + 1; k < n; k++) {
+          if (Math.abs(M[k][i]) > Math.abs(M[maxRow][i])) maxRow = k;
+        }
+        [M[i], M[maxRow]] = [M[maxRow], M[i]];
+        const pivot = M[i][i] || 1e-10;
+        for (let j = i; j <= n; j++) M[i][j] /= pivot;
+        for (let k = 0; k < n; k++) {
+          if (k === i) continue;
+          const factor = M[k][i];
+          for (let j = i; j <= n; j++) M[k][j] -= factor * M[i][j];
+        }
+      }
+      return M.map(row => row[n]);
+    }
+
+    function computeHomography(srcPts, dstPts) {
+      // Maps destination (u,v) -> source (x,y) for inverse mapping
+      const A = [], b = [];
+      for (let i = 0; i < 4; i++) {
+        const u = dstPts[i].x, v = dstPts[i].y;
+        const x = srcPts[i].x, y = srcPts[i].y;
+        A.push([u, v, 1, 0, 0, 0, -u * x, -v * x]);
+        b.push(x);
+        A.push([0, 0, 0, u, v, 1, -u * y, -v * y]);
+        b.push(y);
+      }
+      const h = solveLinearSystem(A, b);
+      return [h[0], h[1], h[2], h[3], h[4], h[5], h[6], h[7], 1];
+    }
+
+    function warpPerspective(source, cornersNorm) {
+      const sw = source.width, sh = source.height;
+      const srcPts = cornersNorm.map(p => ({ x: p.x * sw, y: p.y * sh }));
+
+      // Draw source to temp canvas to read pixels
+      const tmp = document.createElement('canvas');
+      tmp.width = sw; tmp.height = sh;
+      const tCtx = tmp.getContext('2d');
+      tCtx.drawImage(source, 0, 0);
+      const srcData = tCtx.getImageData(0, 0, sw, sh).data;
+
+      // Determine output aspect from quad edge lengths
+      const topW = Math.hypot(srcPts[1].x - srcPts[0].x, srcPts[1].y - srcPts[0].y);
+      const botW = Math.hypot(srcPts[2].x - srcPts[3].x, srcPts[2].y - srcPts[3].y);
+      const leftH = Math.hypot(srcPts[3].x - srcPts[0].x, srcPts[3].y - srcPts[0].y);
+      const rightH = Math.hypot(srcPts[2].x - srcPts[1].x, srcPts[2].y - srcPts[1].y);
+
+      let dw = Math.round(Math.max(topW, botW));
+      let dh = Math.round(Math.max(leftH, rightH));
+      const maxOut = 1280;
+      const scale = Math.min(1, maxOut / Math.max(dw, dh));
+      dw = Math.max(200, Math.round(dw * scale));
+      dh = Math.max(150, Math.round(dh * scale));
+
+      const dstPts = [{ x: 0, y: 0 }, { x: dw, y: 0 }, { x: dw, y: dh }, { x: 0, y: dh }];
+      const H = computeHomography(srcPts, dstPts);
+
+      const outCanvas = document.createElement('canvas');
+      outCanvas.width = dw; outCanvas.height = dh;
+      const outCtx = outCanvas.getContext('2d');
+      const outImg = outCtx.createImageData(dw, dh);
+      const dst = outImg.data;
+
+      for (let v = 0; v < dh; v++) {
+        for (let u = 0; u < dw; u++) {
+          const denom = H[6] * u + H[7] * v + H[8];
+          const sx = Math.round((H[0] * u + H[1] * v + H[2]) / denom);
+          const sy = Math.round((H[3] * u + H[4] * v + H[5]) / denom);
+          const di = (v * dw + u) * 4;
+          if (sx >= 0 && sx < sw && sy >= 0 && sy < sh) {
+            const si = (sy * sw + sx) * 4;
+            dst[di] = srcData[si];
+            dst[di + 1] = srcData[si + 1];
+            dst[di + 2] = srcData[si + 2];
+            dst[di + 3] = 255;
+          } else {
+            dst[di] = 255; dst[di + 1] = 255; dst[di + 2] = 255; dst[di + 3] = 255;
+          }
+        }
+      }
+      outCtx.putImageData(outImg, 0, 0);
+      return outCanvas;
+    }
+
+    document.getElementById('btnProcessPerspective').addEventListener('click', () => {
+      state.warpedCanvas = warpPerspective(state.sourceImage, state.corners);
+      populateSaveDropdowns(state.currentSubjectId, state.currentTopicId);
+      setScannerStep(3);
+      render16x9Preview();
+    });
+
+    document.getElementById('btnBackToCrop').addEventListener('click', () => setScannerStep(2));
+
+    // --- PDF-Like Filters & 16:9 Framing ---
+    function render16x9Preview() {
+      if (!state.warpedCanvas) return;
+      const src = state.warpedCanvas;
+      const sw = src.width, sh = src.height;
+
+      // Apply PDF-like filter on a working canvas
+      const filtered = document.createElement('canvas');
+      filtered.width = sw; filtered.height = sh;
+      const fCtx = filtered.getContext('2d');
+      fCtx.drawImage(src, 0, 0);
+
+      const imgData = fCtx.getImageData(0, 0, sw, sh);
+      const d = imgData.data;
+      const bright = state.brightness;
+      const cont = state.contrast;
+      const factor = (259 * (cont + 255)) / (255 * (259 - cont));
+
+      for (let i = 0; i < d.length; i += 4) {
+        let r = d[i], g = d[i + 1], b = d[i + 2];
+        if (state.filterMode === 'bw') {
+          let lum = 0.299 * r + 0.587 * g + 0.114 * b;
+          lum = factor * (lum - 128) + 128 + bright;
+          // Soft adaptive push so paper looks crisp white and ink sharp black
+          if (lum > 185) lum = 255;
+          else if (lum < 95) lum = Math.max(0, lum * 0.65);
+          r = g = b = Math.max(0, Math.min(255, lum));
+        } else if (state.filterMode === 'color') {
+          r = Math.max(0, Math.min(255, factor * (r - 128) + 128 + bright + 12));
+          g = Math.max(0, Math.min(255, factor * (g - 128) + 128 + bright + 12));
+          b = Math.max(0, Math.min(255, factor * (b - 128) + 128 + bright + 12));
+        } else {
+          r = Math.max(0, Math.min(255, r + bright));
+          g = Math.max(0, Math.min(255, g + bright));
+          b = Math.max(0, Math.min(255, b + bright));
+        }
+        d[i] = r; d[i + 1] = g; d[i + 2] = b;
+      }
+      fCtx.putImageData(imgData, 0, 0);
+
+      // Composite onto a 16:9 flashcard canvas (1280x720)
+      const out = document.getElementById('preview16x9Canvas');
+      out.width = 1280; out.height = 720;
+      const ctx = out.getContext('2d');
+      ctx.fillStyle = state.fitMode === 'fit-dark' ? '#0f172a' : '#ffffff';
+      ctx.fillRect(0, 0, 1280, 720);
+
+      const scaleFit = Math.min(1280 / sw, 720 / sh);
+      const scaleFill = Math.max(1280 / sw, 720 / sh);
+      const scale = state.fitMode === 'fill' ? scaleFill : scaleFit;
+      const dw = sw * scale, dh = sh * scale;
+      ctx.drawImage(filtered, (1280 - dw) / 2, (720 - dh) / 2, dw, dh);
+    }
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.filterMode = btn.dataset.filter;
+        document.querySelectorAll('.filter-btn').forEach(b => {
+          b.className = b === btn
+            ? 'filter-btn px-2 py-2.5 rounded-xl text-xs font-bold border border-brand-500 bg-brand-600/20 text-brand-200 transition'
+            : 'filter-btn px-2 py-2.5 rounded-xl text-xs font-bold border border-slate-700 bg-slate-800 text-slate-300 transition';
+        });
+        render16x9Preview();
+      });
+    });
+
+    document.querySelectorAll('.fit-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.fitMode = btn.dataset.fit;
+        document.querySelectorAll('.fit-btn').forEach(b => {
+          b.className = b === btn
+            ? 'fit-btn px-2 py-2 rounded-xl text-xs font-semibold border border-brand-500 bg-brand-600/20 text-brand-200 transition'
+            : 'fit-btn px-2 py-2 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800 text-slate-300 transition';
+        });
+        render16x9Preview();
+      });
+    });
+
+    document.getElementById('sliderBrightness').addEventListener('input', e => {
+      state.brightness = Number(e.target.value);
+      document.getElementById('valBrightness').textContent = state.brightness;
+      render16x9Preview();
+    });
+    document.getElementById('sliderContrast').addEventListener('input', e => {
+      state.contrast = Number(e.target.value);
+      document.getElementById('valContrast').textContent = state.contrast;
+      render16x9Preview();
+    });
+
+    // Save destination dropdowns
+    function populateSaveDropdowns(preferredSubjId = null, preferredTopicId = null) {
+      const sSel = document.getElementById('selectSaveSubject');
+      const tSel = document.getElementById('selectSaveTopic');
+      sSel.innerHTML = state.data.subjects.map(s => `<option value="${s.id}">${escapeHtml(s.icon + ' ' + s.name)}</option>`).join('');
+      if (preferredSubjId && state.data.subjects.some(s => s.id === preferredSubjId)) {
+        sSel.value = preferredSubjId;
+      }
+      const updateTopics = () => {
+        const subj = state.data.subjects.find(s => s.id === sSel.value);
+        if (!subj || subj.topics.length === 0) {
+          tSel.innerHTML = `<option value="">(No topics yet)</option>`;
+        } else {
+          tSel.innerHTML = subj.topics.map(t => `<option value="${t.id}">${escapeHtml(t.name)}</option>`).join('');
+          if (preferredTopicId && subj.topics.some(t => t.id === preferredTopicId)) {
+            tSel.value = preferredTopicId;
+          }
+        }
+      };
+      sSel.onchange = updateTopics;
+      updateTopics();
+    }
+
+    document.getElementById('btnInlineCreateDest').addEventListener('click', () => {
+      const sSel = document.getElementById('selectSaveSubject');
+      if (sSel.value) {
+        state.currentSubjectId = sSel.value;
+        document.getElementById('btnOpenAddTopic').click();
+      } else {
+        document.getElementById('btnOpenAddSubject').click();
+      }
+    });
+
+    document.getElementById('btnSaveFlashcard').addEventListener('click', () => {
+      const sId = document.getElementById('selectSaveSubject').value;
+      const tId = document.getElementById('selectSaveTopic').value;
+      let subj = state.data.subjects.find(s => s.id === sId);
+      if (!subj) {
+        showToast('Please create a Subject first', 'error');
+        return;
+      }
+      let topic = subj.topics.find(t => t.id === tId);
+      if (!topic) {
+        // Auto-create a default "General" topic if empty
+        topic = { id: uid('topic'), name: 'General', cards: [] };
+        subj.topics.push(topic);
+      }
+
+      const canvas = document.getElementById('preview16x9Canvas');
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
+      const title = document.getElementById('inputCardTitle').value.trim() || `Scan ${topic.cards.length + 1}`;
+      topic.cards.push({ id: uid('card'), title, imageDataUrl: dataUrl, createdAt: Date.now() });
+
+      if (saveData()) {
+        document.getElementById('inputCardTitle').value = '';
+        state.currentSubjectId = subj.id;
+        state.currentTopicId = topic.id;
+        closeScanner();
+        renderApp();
+        showToast(`Saved to ${subj.name} › ${topic.name}`);
+      }
+    });
+
+    // =========================================================================
+    // 6. AUTO-LANDSCAPE FULLSCREEN FLASHCARD VIEWER
+    // =========================================================================
+    async function openViewer(cards, index) {
+      state.viewerCards = cards;
+      state.viewerIndex = index;
+      state.viewerZoomed = false;
+      state.viewerRotated = false;
+      document.getElementById('viewerModal').classList.remove('hidden');
+      updateViewerCard();
+
+      // Request fullscreen & lock landscape automatically where supported
+      const modal = document.getElementById('viewerModal');
+      try {
+        if (modal.requestFullscreen) await modal.requestFullscreen();
+      } catch (e) {}
+      try {
+        if (screen.orientation && screen.orientation.lock) {
+          await screen.orientation.lock('landscape');
+        } else if (window.innerHeight > window.innerWidth) {
+          // Graceful CSS landscape fallback on portrait phones that block orientation.lock (e.g., iOS Safari)
+          state.viewerRotated = true;
+          document.getElementById('viewerInner').classList.add('viewer-rotated');
+        }
+      } catch (e) {
+        if (window.innerHeight > window.innerWidth) {
+          state.viewerRotated = true;
+          document.getElementById('viewerInner').classList.add('viewer-rotated');
+        }
+      }
+    }
+
+    function updateViewerCard() {
+      const card = state.viewerCards[state.viewerIndex];
+      if (!card) return closeViewer();
+      const img = document.getElementById('viewerImg');
+      img.src = card.imageDataUrl;
+      img.style.transform = state.viewerZoomed ? 'scale(1.6)' : 'scale(1)';
+      document.getElementById('viewerTitle').textContent = card.title || 'Flashcard';
+      document.getElementById('viewerCounter').textContent = `${state.viewerIndex + 1} / ${state.viewerCards.length}`;
+    }
+
+    function closeViewer() {
+      document.getElementById('viewerModal').classList.add('hidden');
+      document.getElementById('viewerInner').classList.remove('viewer-rotated');
+      state.viewerRotated = false;
+      state.viewerZoomed = false;
+      try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
+      try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
+    }
+
+    document.getElementById('btnCloseViewer').addEventListener('click', closeViewer);
+    document.getElementById('btnViewerRotate').addEventListener('click', () => {
+      state.viewerRotated = !state.viewerRotated;
+      document.getElementById('viewerInner').classList.toggle('viewer-rotated', state.viewerRotated);
+    });
+    document.getElementById('btnViewerZoom').addEventListener('click', () => {
+      state.viewerZoomed = !state.viewerZoomed;
+      updateViewerCard();
+    });
+    document.getElementById('btnViewerPrev').addEventListener('click', () => {
+      if (state.viewerCards.length <= 1) return;
+      state.viewerIndex = (state.viewerIndex - 1 + state.viewerCards.length) % state.viewerCards.length;
+      state.viewerZoomed = false;
+      updateViewerCard();
+    });
+    document.getElementById('btnViewerNext').addEventListener('click', () => {
+      if (state.viewerCards.length <= 1) return;
+      state.viewerIndex = (state.viewerIndex + 1) % state.viewerCards.length;
+      state.viewerZoomed = false;
+      updateViewerCard();
+    });
+    document.getElementById('btnViewerDelete').addEventListener('click', async () => {
+      const ok = await showConfirm('Delete Flashcard?', 'This 16:9 flashcard will be permanently removed.');
+      if (!ok) return;
+      const t = getCurrentTopic();
+      if (!t) return;
+      const cardId = state.viewerCards[state.viewerIndex].id;
+      t.cards = t.cards.filter(c => c.id !== cardId);
+      saveData();
+      showToast('Flashcard deleted');
+      renderApp();
+      if (t.cards.length === 0) closeViewer();
+      else {
+        state.viewerCards = t.cards;
+        state.viewerIndex = Math.min(state.viewerIndex, t.cards.length - 1);
+        updateViewerCard();
+      }
+    });
+
+    // Swipe navigation in viewer
+    let swipeStartX = 0;
+    document.getElementById('viewerStage').addEventListener('touchstart', e => {
+      swipeStartX = e.touches[0].clientX;
+    }, { passive: true });
+    document.getElementById('viewerStage').addEventListener('touchend', e => {
+      const dx = e.changedTouches[0].clientX - swipeStartX;
+      if (Math.abs(dx) > 55) {
+        if (dx < 0) document.getElementById('btnViewerNext').click();
+        else document.getElementById('btnViewerPrev').click();
+      }
+    });
+
+    // Keyboard shortcuts
+    window.addEventListener('keydown', e => {
+      if (!document.getElementById('viewerModal').classList.contains('hidden')) {
+        if (e.key === 'ArrowRight') document.getElementById('btnViewerNext').click();
+        if (e.key === 'ArrowLeft') document.getElementById('btnViewerPrev').click();
+        if (e.key === 'Escape') closeViewer();
+      }
+    });
+
+    // =========================================================================
+    // 7. INITIALIZATION
+    // =========================================================================
+    if (localStorage.getItem(THEME_KEY) === 'dark' ||
+        (!localStorage.getItem(THEME_KEY) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      document.documentElement.classList.add('dark');
+    }
+    loadData();
+    renderApp();
+  </script>
+</body>
+</html>
